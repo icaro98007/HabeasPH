@@ -1,0 +1,11 @@
+﻿__pycache__/
+*.py[cod]
+venv/
+.venv/
+.env
+*.pem
+*.key
+postgres_data/
+n8n_data/
+*.log
+.DS_Store

@@ -1,0 +1,14 @@
+services:
+  postgres-arco:
+    image: postgres:16-alpine
+    container_name: postgres_arco_ph
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: admin_arco
+      POSTGRES_PASSWORD: AdminPassword2026!
+      POSTGRES_DB: arco_ph_beta
+    ports:
+      - "5433:5432" # Usamos puerto 5433 externo para no chocar si ya tienes otro Postgres en 5432
+    volumes:
+      - ./postgres_data:/var/lib/postgresql/data
+      - ./init-db:/docker-entrypoint-initdb.d

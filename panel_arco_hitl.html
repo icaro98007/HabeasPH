@@ -1,0 +1,932 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Consola HITL · Gestión Derechos ARCO (Ley 1581 / Ley 675)</title>
+  <style>
+    :root {
+      --bg-body: #090d16;
+      --bg-card: #0f172a;
+      --bg-input: #060a12;
+      --bg-hover: #162033;
+      --border: #1e293b;
+      --border-light: #334155;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --text-dim: #64748b;
+      --emerald: #10b981;
+      --emerald-hover: #059669;
+      --emerald-bg: rgba(16, 185, 129, 0.14);
+      --rose: #f43f5e;
+      --rose-bg: rgba(244, 63, 94, 0.15);
+      --amber: #f59e0b;
+      --amber-bg: rgba(245, 158, 11, 0.15);
+      --sky: #38bdf8;
+      --sky-bg: rgba(56, 189, 248, 0.15);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background-color: var(--bg-body);
+      color: var(--text-main);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+
+    header {
+      background: rgba(15, 23, 42, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .container {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    .header-inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 16px 0;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: var(--emerald-bg);
+      border: 1px solid rgba(16, 185, 129, 0.4);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+    }
+
+    .brand h1 { font-size: 17px; font-weight: 700; color: #fff; }
+    .brand p { font-size: 12px; color: var(--text-muted); }
+
+    .config-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .pill-input {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 7px 12px;
+      font-size: 12px;
+    }
+
+    .pill-input span { color: var(--text-muted); }
+    .pill-input input {
+      background: transparent;
+      border: none;
+      color: var(--emerald);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px;
+      outline: none;
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--emerald);
+      box-shadow: 0 0 8px var(--emerald);
+    }
+
+    main { padding: 28px 0 48px; display: flex; flex-direction: column; gap: 24px; }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 16px;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.4);
+    }
+
+    .kpi-label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .kpi-value {
+      font-size: 32px;
+      font-weight: 800;
+      margin: 8px 0 4px;
+    }
+
+    .kpi-sub { font-size: 12px; color: var(--text-dim); }
+    .card-rose { border-color: rgba(244, 63, 94, 0.35); }
+    .card-rose .kpi-label, .card-rose .kpi-value { color: var(--rose); }
+    .card-emerald { border-color: rgba(16, 185, 129, 0.35); }
+    .card-emerald .kpi-label, .card-emerald .kpi-value { color: var(--emerald); }
+
+    .workspace-grid {
+      display: grid;
+      grid-template-columns: 1.35fr 1fr;
+      gap: 24px;
+      align-items: start;
+    }
+
+    @media (max-width: 960px) {
+      .workspace-grid { grid-template-columns: 1fr; }
+    }
+
+    .panel-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 16px;
+    }
+
+    .panel-title { font-size: 16px; font-weight: 700; color: #fff; }
+    .panel-subtitle { font-size: 12px; color: var(--text-muted); }
+
+    .filter-group { display: flex; gap: 6px; }
+
+    .btn {
+      border: 1px solid var(--border-light);
+      background: #1e293b;
+      color: #e2e8f0;
+      padding: 7px 13px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .btn:hover { background: #334155; }
+
+    .btn-active {
+      background: var(--emerald-bg);
+      color: #6ee7b7;
+      border-color: rgba(16, 185, 129, 0.45);
+    }
+
+    .btn-primary {
+      width: 100%;
+      background: var(--emerald);
+      border: none;
+      color: #042f2e;
+      font-weight: 700;
+      font-size: 14px;
+      padding: 12px 16px;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    .btn-primary:hover { background: var(--emerald-hover); color: #fff; }
+    .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    .ticket-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      max-height: 780px;
+      overflow-y: auto;
+    }
+
+    .ticket-item {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      cursor: pointer;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .ticket-item:hover {
+      background: var(--bg-hover);
+      border-color: var(--border-light);
+    }
+
+    .ticket-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .radicado-code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-weight: 700;
+      font-size: 14px;
+      color: #fff;
+    }
+
+    .badge {
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+    }
+
+    .badge-neutral { background: #1e293b; color: #cbd5e1; }
+    .badge-ok { background: var(--emerald-bg); color: #6ee7b7; border: 1px solid rgba(16,185,129,0.3); }
+    .badge-warn { background: var(--amber-bg); color: #fcd34d; border: 1px solid rgba(245,158,11,0.35); }
+    .badge-danger { background: var(--rose-bg); color: #fda4af; border: 1px solid rgba(244,63,94,0.35); }
+    .badge-done { background: var(--sky-bg); color: #7dd3fc; border: 1px solid rgba(56,189,248,0.35); }
+
+    .ticket-desc { font-size: 13px; color: #cbd5e1; margin-bottom: 4px; }
+    .ticket-contact { font-size: 11px; color: var(--text-dim); font-family: monospace; }
+
+    /* Cuadros de contexto superior en Despacho */
+    .peticion-box {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--sky);
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin-bottom: 14px;
+    }
+
+    .ficha-box {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--emerald);
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin-bottom: 16px;
+    }
+
+    .db-action-box {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 14px;
+    }
+
+    .peticion-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .peticion-title {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--sky);
+    }
+
+    .ficha-title {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--emerald);
+    }
+
+    .peticion-meta {
+      font-size: 11px;
+      color: var(--text-muted);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    .peticion-body {
+      font-size: 13px;
+      color: #e2e8f0;
+      white-space: pre-wrap;
+      max-height: 140px;
+      overflow-y: auto;
+      line-height: 1.45;
+    }
+
+    .ficha-body {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px;
+      color: #a7f3d0;
+      white-space: pre-wrap;
+      max-height: 160px;
+      overflow-y: auto;
+      line-height: 1.45;
+    }
+
+    .form-group { margin-bottom: 14px; }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+    label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: #cbd5e1;
+      margin-bottom: 6px;
+    }
+
+    input[type="text"], select, textarea {
+      width: 100%;
+      background: var(--bg-input);
+      border: 1px solid var(--border-light);
+      border-radius: 10px;
+      padding: 10px 12px;
+      color: #f8fafc;
+      font-size: 13px;
+      font-family: inherit;
+      outline: none;
+    }
+
+    input[type="text"]:focus, select:focus, textarea:focus {
+      border-color: var(--emerald);
+    }
+
+    .mono-green {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace !important;
+      color: var(--emerald) !important;
+      font-weight: 700;
+    }
+
+    .result-box {
+      margin-top: 16px;
+      padding: 14px;
+      border-radius: 12px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px;
+      white-space: pre-wrap;
+      word-break: break-word;
+      display: none;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.78);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-light);
+      border-radius: 16px;
+      max-width: 440px;
+      width: 100%;
+      padding: 24px;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.7);
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      margin-top: 16px;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="container header-inner">
+      <div class="brand">
+        <div class="brand-icon">🛡️</div>
+        <div>
+          <h1>Consola HITL · Agente ARCO PH</h1>
+          <p>Cumplimiento Habeas Data (Ley 1581 de 2012) &amp; Propiedad Horizontal (Ley 675)</p>
+        </div>
+      </div>
+
+      <div class="config-bar">
+        <div class="pill-input">
+          <span>Analista ID:</span>
+          <input id="analistaId" type="text" value="ANALISTA_KPO_01" style="width: 135px;" />
+        </div>
+        <div class="pill-input">
+          <div class="dot"></div>
+          <input id="webhookUrl" type="text" value="http://localhost:6789/webhook/arco/resolver-ticket" style="width: 310px; color: #cbd5e1;" />
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <!-- KPIs -->
+    <section class="kpi-grid">
+      <div class="card">
+        <div class="kpi-label">Pendientes HITL</div>
+        <div id="kpiPendientes" class="kpi-value">0</div>
+        <div class="kpi-sub">Requieren validación humana</div>
+      </div>
+      <div class="card card-rose">
+        <div class="kpi-label">SLA Crítico / Vencido</div>
+        <div id="kpiCriticos" class="kpi-value">0</div>
+        <div class="kpi-sub">Menos de 48h para cierre legal</div>
+      </div>
+      <div class="card card-emerald">
+        <div class="kpi-label">Resueltos en Sesión</div>
+        <div id="kpiResueltos" class="kpi-value">0</div>
+        <div class="kpi-sub">Auditados en auditoria_logs</div>
+      </div>
+      <div class="card" style="display:flex; flex-direction:column; justify-content:space-between;">
+        <div>
+          <div class="kpi-label">Sincronización PostgreSQL</div>
+          <div class="kpi-sub" style="margin-top:6px;">Consulta en tiempo real la tabla <code>tickets_arco</code>:</div>
+        </div>
+        <div style="display:flex; gap:8px; margin-top:12px;">
+          <button class="btn btn-active" style="flex:1;" onclick="cargarBandejaDesdeDB()">↻ Actualizar</button>
+          <button class="btn" style="flex:1;" onclick="abrirModalNuevoTicket()">+ Manual</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Bandeja + Formulario -->
+    <div class="workspace-grid">
+
+      <!-- Bandeja Izquierda -->
+      <section class="card">
+        <div class="panel-header">
+          <div>
+            <div class="panel-title">Bandeja Operativa HITL</div>
+            <div class="panel-subtitle">Ordenados por vencimiento de término legal (10/15 días hábiles)</div>
+          </div>
+          <div class="filter-group">
+            <button onclick="filtrarTickets('TODOS')" id="btn-TODOS" class="btn btn-active">Todos</button>
+            <button onclick="filtrarTickets('PENDIENTE_REVISION')" id="btn-PENDIENTE_REVISION" class="btn">Pendientes</button>
+            <button onclick="filtrarTickets('RESUELTO')" id="btn-RESUELTO" class="btn">Cerrados</button>
+          </div>
+        </div>
+
+        <div id="listaTickets" class="ticket-list"></div>
+      </section>
+
+      <!-- Formulario Derecho -->
+      <section class="card">
+        <div class="panel-header">
+          <div>
+            <div class="panel-title">Despacho de Resolución HITL</div>
+            <div class="panel-subtitle">Actualiza tickets_arco, graba log y notifica al titular</div>
+          </div>
+          <span id="badgeEstadoSeleccionado" class="badge badge-neutral">Sin selección</span>
+        </div>
+
+        <!-- Cuadro 1: Petición completa del titular -->
+        <div class="peticion-box">
+          <div class="peticion-header">
+            <span class="peticion-title">Petición Completa del Titular</span>
+            <span id="metaTitularSeleccionado" class="peticion-meta"></span>
+          </div>
+          <div id="textoPeticionCompleta" class="peticion-body">Selecciona un ticket de la bandeja izquierda para leer el requerimiento completo del ciudadano.</div>
+        </div>
+
+        <!-- Cuadro 2: Ficha de Datos en BD (Derecho de Acceso Art. 14 Ley 1581) -->
+        <div class="ficha-box">
+          <div class="peticion-header">
+            <span class="ficha-title">Ficha de Datos en Base de Datos (Titular)</span>
+            <button type="button" class="btn btn-active" style="padding: 3px 9px; font-size: 11px;" onclick="insertarExtractoDatos()">
+              + Volcar datos a respuesta
+            </button>
+          </div>
+          <div id="contenidoDatosTitular" class="ficha-body">Selecciona un ticket para inspeccionar los datos almacenados del titular.</div>
+        </div>
+
+        <form id="formResolucion" onsubmit="enviarResolucion(event)">
+          <div class="form-group">
+            <label>Radicado del Ticket *</label>
+            <input id="inputRadicado" class="mono-green" type="text" required placeholder="Ej: ARCO-2026-814221" />
+          </div>
+
+          <div class="form-row form-group">
+            <div>
+              <label>Rol Ejecutor</label>
+              <select id="selectActorTipo">
+                <option value="ANALISTA">ANALISTA</option>
+                <option value="LIDER">LIDER</option>
+              </select>
+            </div>
+            <div>
+              <label>Decisión Jurídica *</label>
+              <select id="selectDecision">
+                <option value="RESUELTO">RESUELTO (Procedente)</option>
+                <option value="RECHAZADO">RECHAZADO (Ley 675)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>Plantilla Rápida (Opcional)</label>
+            <select onchange="aplicarPlantilla(this.value)">
+              <option value="">-- Seleccionar respuesta base Ley 1581 / Ley 675 --</option>
+              <option value="supresion">Supresión / Revocatoria Aprobada (Art. 15 Ley 1581)</option>
+              <option value="rectificacion">Actualización / Rectificación Ejecutada en Portería</option>
+              <option value="excepcion_ph">Improcedencia por Deber Legal Copropietario (Ley 675 de 2001)</option>
+            </select>
+          </div>
+
+          <!-- Mutación de Datos en Tabla titulares (Rectificación / Supresión) -->
+          <div class="db-action-box">
+            <label style="color: var(--sky); margin-bottom: 8px;">Acción sobre Base de Datos (titulares)</label>
+            <select id="selectAccionBD" onchange="toggleCamposEdicion(this.value)">
+              <option value="NINGUNA">Solo responder (Consulta / Acceso / Rechazo Ley 675)</option>
+              <option value="RECTIFICAR_DATOS">Editar / Rectificar datos del titular (Art. 15)</option>
+              <option value="SUPRIMIR_SECUNDARIOS">Suprimir datos secundarios (Biometría / Difusión)</option>
+              <option value="REVOCAR_AUTORIZACION">Revocar autorización de comunicaciones (Ley 675 conserva básicos)</option>
+            </select>
+
+            <div id="camposEdicionTitular" style="display:none; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px;">
+              <input id="editTelefono" type="text" placeholder="Nuevo teléfono (opcional)" />
+              <input id="editPlaca" type="text" placeholder="Nueva placa ej. XYZ-987 (opcional)" />
+              <input id="editCorreo" type="text" placeholder="Nuevo correo (opcional)" style="grid-column: span 2;" />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>Respuesta de Fondo al Titular *</label>
+            <textarea id="inputRespuesta" rows="5" required
+              placeholder="Redacte la respuesta motivada que recibirá el titular por su canal de origen y quedará registrada en auditoria_logs..."></textarea>
+          </div>
+
+          <button id="btnSubmit" type="submit" class="btn-primary">
+            Firmar Cierre y Notificar Titular
+          </button>
+        </form>
+
+        <div id="boxResultado" class="result-box"></div>
+      </section>
+
+    </div>
+  </main>
+
+  <!-- Modal -->
+  <div id="modalNuevo" class="modal-backdrop">
+    <div class="modal-card">
+      <div class="panel-title" style="margin-bottom:6px;">Cargar Radicado Manual</div>
+      <div class="panel-subtitle" style="margin-bottom:16px;">Agrega un radicado específico a la vista temporal de esta sesión.</div>
+
+      <div class="form-group">
+        <input id="nuevoRadicado" type="text" placeholder="Radicado (ej. ARCO-2026-991022)" />
+      </div>
+      <div class="form-group">
+        <input id="nuevoContacto" type="text" placeholder="Correo o WhatsApp del titular" />
+      </div>
+      <div class="form-group">
+        <select id="nuevoTipo">
+          <option value="SUPRESION">SUPRESION / REVOCATORIA</option>
+          <option value="RECTIFICACION">RECTIFICACION / ACTUALIZACION</option>
+          <option value="RECLAMO">RECLAMO HABEAS DATA</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <textarea id="nuevoDesc" rows="2" placeholder="Resumen de la solicitud..."></textarea>
+      </div>
+
+      <div class="modal-actions">
+        <button type="button" class="btn" onclick="cerrarModalNuevoTicket()">Cancelar</button>
+        <button type="button" class="btn btn-active" onclick="agregarTicketManual()">Agregar a Bandeja</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let tickets = [];
+    let ticketSeleccionado = null;
+    let filtroActual = 'TODOS';
+
+    const plantillas = {
+      supresion: 'Confirmamos que, en cumplimiento del artículo 15 de la Ley 1581 de 2012, hemos procedido con la supresión definitiva y revocatoria de autorización de sus datos personales en nuestras bases de datos de comunicaciones.',
+      rectificacion: 'Le informamos que su solicitud de rectificación y actualización de datos ha sido ejecutada exitosamente en los registros administrativos y de control de acceso de la copropiedad.',
+      excepcion_ph: 'De conformidad con la Ley 675 de 2001 y el artículo 10 de la Ley 1581 de 2012, no es procedente la supresión total de los datos básicos de identificación y coeficiente mientras persista su calidad de propietario/residente, por tratarse de un deber legal de la administración.'
+    };
+
+    function getBaseWebhookUrl() {
+      const resolverUrl = document.getElementById('webhookUrl').value.trim();
+      return resolverUrl.replace(/\/resolver-ticket\/?$/, '');
+    }
+
+    function toggleCamposEdicion(valor) {
+      const box = document.getElementById('camposEdicionTitular');
+      box.style.display = valor === 'RECTIFICAR_DATOS' ? 'grid' : 'none';
+    }
+
+    async function cargarBandejaDesdeDB() {
+      const contenedor = document.getElementById('listaTickets');
+      contenedor.innerHTML = `<div style="padding:32px; text-align:center; color:#94a3b8; font-size:13px;">Sincronizando tickets con PostgreSQL...</div>`;
+
+      try {
+        const res = await fetch(`${getBaseWebhookUrl()}/pendientes`);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+
+        tickets = Array.isArray(data) ? data.map(row => ({
+          radicado: row.radicado,
+          tipo_solicitud: row.tipo_solicitud || 'ARCO',
+          canal_origen: row.canal_origen || 'EMAIL',
+          contacto_respuesta: row.contacto_respuesta || '',
+          descripcion: row.descripcion || 'Solicitud registrada en base de datos',
+          peticion_completa: row.peticion_completa || row.descripcion || 'Sin detalle adicional.',
+          datos_titular: row.datos_titular || null,
+          estado: row.estado,
+          horas_restantes: Number(row.horas_restantes ?? 0),
+          semaforo_sla: row.semaforo_sla || 'EN_TIEMPO'
+        })) : [];
+
+        renderTickets();
+      } catch (err) {
+        contenedor.innerHTML = `<div style="padding:24px; text-align:center; color:#fda4af; font-size:12px;">No se pudo conectar con <code>/pendientes</code> (${err.message}). Verifica que <b>Agente_ARCO_Bandeja_GET</b> esté publicado.</div>`;
+      }
+    }
+
+    function aplicarPlantilla(key) {
+      if (plantillas[key]) {
+        document.getElementById('inputRespuesta').value = plantillas[key];
+      }
+    }
+
+    function badgeSemaforo(semaforo, horas) {
+      if (semaforo === 'VENCIDO') return `<span class="badge badge-danger">VENCIDO (${horas}h)</span>`;
+      if (semaforo === 'CRITICO_48H') return `<span class="badge badge-warn">CRÍTICO · ${horas}h</span>`;
+      return `<span class="badge badge-ok">EN TIEMPO · ${horas}h</span>`;
+    }
+
+    function actualizarKPIs() {
+      const pendientes = tickets.filter(t => t.estado === 'PENDIENTE_REVISION' || t.estado === 'EN_REVISION');
+      const criticos = pendientes.filter(t => t.semaforo_sla === 'CRITICO_48H' || t.semaforo_sla === 'VENCIDO');
+      const resueltos = tickets.filter(t => t.estado === 'RESUELTO' || t.estado === 'RECHAZADO');
+
+      document.getElementById('kpiPendientes').textContent = pendientes.length;
+      document.getElementById('kpiCriticos').textContent = criticos.length;
+      document.getElementById('kpiResueltos').textContent = resueltos.length;
+    }
+
+    function renderTickets() {
+      actualizarKPIs();
+      const contenedor = document.getElementById('listaTickets');
+      const filtrados = tickets.filter(t => {
+        if (filtroActual === 'TODOS') return true;
+        if (filtroActual === 'PENDIENTE_REVISION') return t.estado === 'PENDIENTE_REVISION' || t.estado === 'EN_REVISION';
+        return t.estado === 'RESUELTO' || t.estado === 'RECHAZADO';
+      });
+
+      if (filtrados.length === 0) {
+        contenedor.innerHTML = `<div style="padding:32px; text-align:center; color:#64748b; font-size:13px;">No hay tickets en esta vista.</div>`;
+        return;
+      }
+
+      contenedor.innerHTML = filtrados.map(t => {
+        const esCerrado = t.estado === 'RESUELTO' || t.estado === 'RECHAZADO';
+        return `
+          <div class="ticket-item" onclick="seleccionarTicket('${t.radicado}')">
+            <div>
+              <div class="ticket-meta">
+                <span class="radicado-code">${t.radicado}</span>
+                <span class="badge badge-neutral">${t.tipo_solicitud}</span>
+                <span class="badge badge-neutral">${t.canal_origen}</span>
+                ${esCerrado
+                  ? `<span class="badge badge-done">${t.estado}</span>`
+                  : badgeSemaforo(t.semaforo_sla, t.horas_restantes)}
+              </div>
+              <div class="ticket-desc">${t.descripcion}</div>
+              <div class="ticket-contact">Titular: ${t.contacto_respuesta}</div>
+            </div>
+            <button type="button" class="btn ${esCerrado ? '' : 'btn-active'}">
+              ${esCerrado ? 'Auditar' : 'Gestionar →'}
+            </button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function filtrarTickets(estado) {
+      filtroActual = estado;
+      ['TODOS', 'PENDIENTE_REVISION', 'RESUELTO'].forEach(id => {
+        const btn = document.getElementById(`btn-${id}`);
+        btn.className = id === estado ? 'btn btn-active' : 'btn';
+      });
+      renderTickets();
+    }
+
+    function parseExtra(d) {
+      if (!d) return {};
+      for (const val of Object.values(d)) {
+        if (val && typeof val === 'object' && !Array.isArray(val)) return val;
+        if (typeof val === 'string' && val.trim().startsWith('{')) {
+          try { return JSON.parse(val); } catch {}
+        }
+      }
+      return {};
+    }
+
+    function obtenerCamposTitular(d, fallbackCorreo) {
+      const extra = parseExtra(d);
+      const keys = Object.keys(d || {});
+
+      const unidadKey = keys.find(k => /inmueble|unidad|apto|apartamento|predio|torre/i.test(k));
+      const telKey = keys.find(k => /tel|cel|movil|whatsapp|phone/i.test(k));
+      const fechaKey = keys.find(k => /fecha|created|registro|autoriz/i.test(k));
+      const emailKey = keys.find(k => /email|correo/i.test(k) && !/respuesta/i.test(k));
+
+      const saldoNum = Number(extra.saldo_adeudado ?? d.saldo_adeudado ?? 0);
+      const saldoFormateado = saldoNum > 0
+        ? `$ ${saldoNum.toLocaleString('es-CO')} COP`
+        : '$ 0 COP (Sin deuda)';
+
+      return {
+        nombre: d.nombre_completo || 'N/D',
+        tipoDoc: d.tipo_documento || 'CC',
+        numDoc: d.numero_documento || 'N/D',
+        unidad: (unidadKey && d[unidadKey]) ? d[unidadKey] : 'N/D',
+        calidad: d.calidad || d.rol || d.tipo_titular || 'N/D',
+        correoPrincipal: (emailKey && d[emailKey]) ? d[emailKey] : (d.correo_respuesta || fallbackCorreo || 'N/D'),
+        correoNotif: d.correo_respuesta || fallbackCorreo || 'N/D',
+        telefono: (telKey && d[telKey]) ? d[telKey] : (extra.telefono || 'N/D'),
+        placa: extra.placa_vehiculo || 'Ninguna',
+        biometria: extra.biometria_porteria ? 'Activo (SÍ)' : 'No registrado (NO)',
+        cartera: extra.estado_cartera || 'N/D',
+        saldo: saldoFormateado,
+        conceptoDeuda: extra.concepto_deuda || 'Sin obligaciones pendientes',
+        estado: d.estado || 'ACTIVO',
+        fechaRegistro: (fechaKey && d[fechaKey]) ? d[fechaKey] : 'N/D'
+      };
+    }
+
+    function seleccionarTicket(radicado) {
+      const t = tickets.find(x => x.radicado === radicado);
+      if (!t) return;
+      ticketSeleccionado = t;
+      document.getElementById('inputRadicado').value = t.radicado;
+      document.getElementById('textoPeticionCompleta').textContent = t.peticion_completa;
+      document.getElementById('metaTitularSeleccionado').textContent = `${t.tipo_solicitud} · ${t.contacto_respuesta}`;
+
+      const visorDatos = document.getElementById('contenidoDatosTitular');
+      if (t.datos_titular) {
+        const info = obtenerCamposTitular(t.datos_titular, t.contacto_respuesta);
+        visorDatos.textContent =
+          `• Titular: ${info.nombre} (${info.tipoDoc} ${info.numDoc})\n` +
+          `• Inmueble / Calidad: ${info.unidad} · ${info.calidad}\n` +
+          `• Correos: ${info.correoPrincipal} (Notif: ${info.correoNotif}) | Tel: ${info.telefono}\n` +
+          `• Operativo: Placa ${info.placa} | Biometría: ${info.biometria}\n` +
+          `• Cartera: ${info.cartera} | Saldo Adeudado: ${info.saldo}\n` +
+          `• Estado / Registro: ${info.estado} (${info.fechaRegistro})`;
+      } else {
+        visorDatos.textContent = 'No se encontraron atributos adicionales vinculados en la tabla titulares.';
+      }
+
+      const badge = document.getElementById('badgeEstadoSeleccionado');
+      badge.textContent = t.estado;
+      badge.className = (t.estado === 'PENDIENTE_REVISION' || t.estado === 'EN_REVISION') ? 'badge badge-warn' : 'badge badge-done';
+    }
+
+    function insertarExtractoDatos() {
+      if (!ticketSeleccionado || !ticketSeleccionado.datos_titular) {
+        alert('Selecciona primero un ticket con datos de titular asociados.');
+        return;
+      }
+      const info = obtenerCamposTitular(ticketSeleccionado.datos_titular, ticketSeleccionado.contacto_respuesta);
+      const texto =
+        `Cordial saludo,\n\n` +
+        `En atención a su solicitud de consulta/acceso (Art. 14 de la Ley 1581 de 2012), le informamos los datos personales y el estado financiero que actualmente reposan en nuestras bases de datos de la copropiedad:\n\n` +
+        `- Nombre e Identificación: ${info.nombre} (${info.tipoDoc} ${info.numDoc})\n` +
+        `- Unidad / Calidad: ${info.unidad} (${info.calidad})\n` +
+        `- Correo electrónico y teléfono: ${info.correoPrincipal} (Notificaciones: ${info.correoNotif}) / ${info.telefono}\n` +
+        `- Placa vehicular registrada: ${info.placa}\n` +
+        `- Registro biométrico en portería: ${info.biometria}\n` +
+        `- Estado de cartera administrativa: ${info.cartera}\n` +
+        `- Saldo total adeudado a la fecha: ${info.saldo} (${info.conceptoDeuda})\n` +
+        `- Fecha de registro y autorización de tratamiento: ${info.fechaRegistro}\n\n` +
+        `Atentamente,\nAdministración Propiedad Horizontal`;
+
+      document.getElementById('inputRespuesta').value = texto;
+    }
+
+    async function enviarResolucion(e) {
+      e.preventDefault();
+      const btn = document.getElementById('btnSubmit');
+      const box = document.getElementById('boxResultado');
+
+      const webhookUrl = document.getElementById('webhookUrl').value.trim();
+      const payload = {
+        radicado: document.getElementById('inputRadicado').value.trim(),
+        analista_id: document.getElementById('analistaId').value.trim(),
+        actor_tipo: document.getElementById('selectActorTipo').value,
+        decision: document.getElementById('selectDecision').value,
+        accion_bd: document.getElementById('selectAccionBD').value,
+        nuevo_telefono: document.getElementById('editTelefono').value.trim(),
+        nueva_placa: document.getElementById('editPlaca').value.trim().toUpperCase(),
+        nuevo_correo: document.getElementById('editCorreo').value.trim(),
+        respuesta_final: document.getElementById('inputRespuesta').value.trim()
+      };
+
+      btn.disabled = true;
+      btn.textContent = 'Ejecutando transacción en PostgreSQL y enviando correo...';
+      box.style.display = 'none';
+
+      try {
+        const res = await fetch(webhookUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+
+        const data = await res.json();
+        box.style.display = 'block';
+
+        if (res.ok && data.status !== 'ERROR_TICKET_NO_ENCONTRADO_O_YA_CERRADO') {
+          box.style.background = 'rgba(16, 185, 129, 0.12)';
+          box.style.border = '1px solid rgba(16, 185, 129, 0.4)';
+          box.style.color = '#a7f3d0';
+          box.textContent = `✅ Cierre exitoso y correo enviado:\n${JSON.stringify(data, null, 2)}`;
+
+          document.getElementById('selectAccionBD').value = 'NINGUNA';
+          toggleCamposEdicion('NINGUNA');
+          document.getElementById('editTelefono').value = '';
+          document.getElementById('editPlaca').value = '';
+          document.getElementById('editCorreo').value = '';
+
+          await cargarBandejaDesdeDB();
+        } else {
+          box.style.background = 'rgba(245, 158, 11, 0.12)';
+          box.style.border = '1px solid rgba(245, 158, 11, 0.4)';
+          box.style.color = '#fde68a';
+          box.textContent = `⚠️ Respuesta de control:\n${JSON.stringify(data, null, 2)}`;
+        }
+      } catch (err) {
+        box.style.display = 'block';
+        box.style.background = 'rgba(244, 63, 94, 0.12)';
+        box.style.border = '1px solid rgba(244, 63, 94, 0.4)';
+        box.style.color = '#fecdd3';
+        box.textContent = `❌ Error de conexión / CORS con n8n:\n${err.message}`;
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Firmar Cierre y Notificar Titular';
+      }
+    }
+
+    function abrirModalNuevoTicket() { document.getElementById('modalNuevo').classList.add('open'); }
+    function cerrarModalNuevoTicket() { document.getElementById('modalNuevo').classList.remove('open'); }
+
+    function agregarTicketManual() {
+      const radicado = document.getElementById('nuevoRadicado').value.trim();
+      const contacto = document.getElementById('nuevoContacto').value.trim();
+      const tipo = document.getElementById('nuevoTipo').value;
+      const desc = document.getElementById('nuevoDesc').value.trim();
+      if (!radicado) return;
+      tickets.unshift({
+        radicado,
+        tipo_solicitud: tipo,
+        canal_origen: 'EMAIL',
+        contacto_respuesta: contacto || 'titular@ejemplo.com',
+        descripcion: desc || 'Solicitud cargada manualmente para resolución HITL.',
+        peticion_completa: desc || 'Solicitud cargada manualmente para resolución HITL.',
+        datos_titular: null,
+        estado: 'PENDIENTE_REVISION',
+        horas_restantes: 72.0,
+        semaforo_sla: 'EN_TIEMPO'
+      });
+      cerrarModalNuevoTicket();
+      renderTickets();
+      seleccionarTicket(radicado);
+    }
+
+    cargarBandejaDesdeDB();
+  </script>
+</body>
+</html>

@@ -1,11 +1,13 @@
-﻿__pycache__/
-*.py[cod]
-venv/
-.venv/
+﻿# Respaldos y datos sensibles (Ley 1581 de 2012)
+*.sql
+*.bak
+*.csv
 .env
-*.pem
-*.key
-postgres_data/
-n8n_data/
 *.log
+
+# Archivos temporales de sistema
 .DS_Store
+Thumbs.db
+
+# Volumen de datos local PostgreSQL
+postgres_data/

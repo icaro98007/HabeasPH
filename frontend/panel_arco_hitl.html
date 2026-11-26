@@ -164,6 +164,8 @@
       box-shadow: 0 4px 12px rgba(13, 138, 106, 0.35);
     }
 
+    .nav-label { display: flex; align-items: center; gap: 9px; }
+
     .nav-badge {
       background: rgba(255, 255, 255, 0.18);
       color: #ffffff;
@@ -340,7 +342,7 @@
     .ticket-contact { font-size: 11px; color: var(--text-dim); font-family: monospace; }
 
     .avatar-thumb {
-      width: 46px; height: 46px; border-radius: 50%; object-fit: cover;
+      width: 48px; height: 48px; border-radius: 50%; object-fit: cover; object-position: top;
       border: 2px solid var(--brand-green); background: #e2e8f0; flex-shrink: 0;
     }
 
@@ -352,7 +354,7 @@
     }
 
     .profile-photo-lg {
-      width: 96px; height: 96px; border-radius: 16px; object-fit: cover;
+      width: 96px; height: 96px; border-radius: 16px; object-fit: cover; object-position: top;
       border: 3px solid var(--brand-navy); background: #ffffff;
     }
 
@@ -478,23 +480,38 @@
         <div class="nav-section-title">Módulos Operativos</div>
         <nav class="nav-list">
           <button type="button" id="nav-tickets" class="nav-item active" onclick="cambiarModulo('tickets')">
-            <span>⚖️ Despacho ARCO</span>
+            <span class="nav-label">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18"/><path d="M5 8l7-3 7 3"/><path d="M5 8l-2 6h6l-2-6"/><path d="M19 8l-2 6h6l-2-6"/></svg>
+              Despacho ARCO
+            </span>
             <span id="navBadgeTickets" class="nav-badge">0</span>
           </button>
           <button type="button" id="nav-cartera" class="nav-item" onclick="cambiarModulo('cartera')">
-            <span>💳 Cartera y Paz y Salvo</span>
+            <span class="nav-label">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+              Cartera y Paz y Salvo
+            </span>
             <span id="navBadgeCartera" class="nav-badge">0</span>
           </button>
           <button type="button" id="nav-convivencia" class="nav-item" onclick="cambiarModulo('convivencia')">
-            <span>🏘️ PQR y Convivencia</span>
+            <span class="nav-label">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5V21H3v-10.5z"/><path d="M9 21v-6h6v6"/></svg>
+              PQR y Convivencia
+            </span>
             <span id="navBadgeConvivencia" class="nav-badge">0</span>
           </button>
           <button type="button" id="nav-parqueaderos" class="nav-item" onclick="cambiarModulo('parqueaderos')">
-            <span>🚗 Parqueaderos</span>
+            <span class="nav-label">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 17h14v-5l-2-5H7L5 12v5z"/><circle cx="7.5" cy="17" r="1.5"/><circle cx="16.5" cy="17" r="1.5"/></svg>
+              Parqueaderos
+            </span>
             <span id="navBadgeParqueaderos" class="nav-badge">0</span>
           </button>
           <button type="button" id="nav-copropietarios" class="nav-item" onclick="cambiarModulo('copropietarios')">
-            <span>🏢 Copropietarios</span>
+            <span class="nav-label">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="1"/><path d="M9 7h2M13 7h2M9 11h2M13 11h2M9 15h2M13 15h2"/></svg>
+              Copropietarios
+            </span>
             <span id="navBadgeCoprop" class="nav-badge">0</span>
           </button>
         </nav>
@@ -572,7 +589,7 @@
                 <span class="ficha-title">Ficha de Datos en Base de Datos (Titular)</span>
                 <div style="display:flex; gap:6px; flex-wrap:wrap;">
                   <button type="button" class="btn btn-active" style="padding: 3px 9px; font-size: 11px;" onclick="insertarExtractoDatos()">+ Volcar datos</button>
-                  <button type="button" class="btn" style="padding: 3px 9px; font-size: 11px;" onclick="generarPazYSalvoPDFDesdePanel()">📄 Paz y Salvo PDF</button>
+                  <button type="button" class="btn" style="padding: 3px 9px; font-size: 11px;" onclick="generarPazYSalvoPDFDesdePanel()">Paz y Salvo PDF</button>
                 </div>
               </div>
               <div id="contenidoDatosTitular" class="ficha-body">Selecciona un ticket para inspeccionar los datos del titular.</div>
@@ -939,7 +956,7 @@
 
             <div class="form-group">
               <input id="buscadorCopropietarios" type="text"
-                placeholder="🔍 Buscar por nombre, cédula o torre/apartamento..."
+                placeholder="Buscar por nombre, cédula o torre/apartamento..."
                 oninput="renderCopropietarios()" />
             </div>
 
@@ -1006,6 +1023,10 @@
     let convivenciaTickets = [];
     let convivenciaSeleccionada = null;
 
+    let prkTickets = [];
+    let prkCeldas = [];
+    let prkSeleccionada = null;
+
     let copropietarios = [];
     let copropietarioSeleccionado = null;
     let filtroCalidadActual = 'TODOS';
@@ -1030,9 +1051,9 @@
       document.getElementById(`nav-${modulo}`).classList.add('active');
       document.getElementById(`view-${modulo}`).classList.add('active');
 
-      if (modulo === 'parqueaderos') cargarParqueaderosDesdeDB();
       if (modulo === 'cartera') cargarCarteraDesdeDB();
       if (modulo === 'convivencia') cargarConvivenciaDesdeDB();
+      if (modulo === 'parqueaderos') cargarParqueaderosDesdeDB();
       if (modulo === 'copropietarios') {
         if (copropietarios.length === 0) cargarCopropietariosDesdeDB();
         else if (!copropietarioSeleccionado) seleccionarCopropietario(copropietarios[0].id);
@@ -1070,9 +1091,14 @@
     function esPendiente(estado) { return ESTADOS_PENDIENTES.includes(normalizarEstado(estado)); }
     function esCerrado(estado) { return ESTADOS_CERRADOS.includes(normalizarEstado(estado)); }
 
-    function avatarFallbackUrl(nombre) {
-      const seed = encodeURIComponent(nombre || 'ResidentePH');
-      return `https://api.dicebear.com/9.x/initials/svg?seed=${seed}&backgroundColor=09253b&textColor=ffffff`;
+    function avatarFallbackUrl(nombre, idOrSeed = '') {
+      const clave = String(idOrSeed || nombre || 'residente');
+      let hash = 0;
+      for (let i = 0; i < clave.length; i++) {
+        hash = (hash * 31 + clave.charCodeAt(i)) >>> 0;
+      }
+      const idx = String((hash % 15) + 1).padStart(2, '0');
+      return './avatars/avatar-' + idx + '.png';
     }
 
     async function cargarCarteraDesdeDB() {
@@ -1268,6 +1294,122 @@
       }
     }
 
+    async function cargarParqueaderosDesdeDB() {
+      const contTickets = document.getElementById('listaParqueaderos');
+      const contCeldas = document.getElementById('listaCeldasParqueadero');
+      if (!contTickets || !contCeldas) return;
+
+      contTickets.innerHTML = `<div style="padding:20px; text-align:center; color:#475569; font-size:13px;">Consultando parqueaderos en D1...</div>`;
+      try {
+        const res = await fetch('/api/parqueaderos/estado');
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        prkTickets = Array.isArray(data?.tickets) ? data.tickets : [];
+        prkCeldas = Array.isArray(data?.celdas) ? data.celdas : [];
+
+        const pend = prkTickets.filter(t => normalizarEstado(t.estado) === 'PENDIENTE').length;
+        const disp = prkCeldas.filter(c => normalizarEstado(c.estado_celda) === 'DISPONIBLE').length;
+        const ocup = prkCeldas.filter(c => ['ASIGNADO', 'OCUPADO_VISITANTE'].includes(normalizarEstado(c.estado_celda))).length;
+
+        document.getElementById('kpiPrkPendientes').textContent = pend;
+        document.getElementById('navBadgeParqueaderos').textContent = pend;
+        document.getElementById('kpiPrkDisponibles').textContent = disp;
+        document.getElementById('kpiPrkOcupadas').textContent = ocup;
+
+        if (!prkTickets.length) {
+          contTickets.innerHTML = `<div style="padding:20px; text-align:center; color:#64748b; font-size:13px;">No hay solicitudes en <code>tickets_parqueaderos</code>.</div>`;
+        } else {
+          contTickets.innerHTML = prkTickets.map(t => `
+            <div class="ticket-item ${prkSeleccionada?.radicado === t.radicado ? 'selected' : ''}" onclick="seleccionarParqueadero('${t.radicado}')">
+              <div>
+                <div class="ticket-meta">
+                  <span class="radicado-code">${t.radicado}</span>
+                  <span class="badge badge-neutral">${t.tipo_tramite}</span>
+                  ${t.placa_solicitada ? `<span class="badge badge-ok">Placa: ${t.placa_solicitada}</span>` : ''}
+                  <span class="badge ${normalizarEstado(t.estado) === 'PENDIENTE' ? 'badge-warn' : 'badge-done'}">${t.estado}</span>
+                </div>
+                <div class="ticket-desc"><strong>${t.unidad_inmobiliaria}</strong> · ${t.detalle_solicitud}</div>
+                <div class="ticket-contact">Mora titular: ${t.tiene_cartera_mora ? 'SÍ (Restricción RPH)' : 'NO'}</div>
+              </div>
+              <button type="button" class="btn btn-active">Gestionar →</button>
+            </div>
+          `).join('');
+        }
+
+        contCeldas.innerHTML = prkCeldas.map(c => {
+          const estadoC = normalizarEstado(c.estado_celda);
+          const badgeCls = estadoC === 'DISPONIBLE' ? 'badge-ok' : (estadoC === 'MANTENIMIENTO' ? 'badge-warn' : 'badge-neutral');
+          return `
+            <div class="ticket-item" style="cursor:default;">
+              <div>
+                <div class="ticket-meta">
+                  <span class="radicado-code">${c.numero_celda}</span>
+                  <span class="badge badge-neutral">${c.tipo_celda}</span>
+                  <span class="badge ${badgeCls}">${c.estado_celda}</span>
+                </div>
+                <div class="ticket-desc">${c.unidad_inmobiliaria ? `Unidad: <strong>${c.unidad_inmobiliaria}</strong>` : 'Celda libre para asignación / visitante'}</div>
+                <div class="ticket-contact">Placa autorizada: ${c.placa_autorizada || 'Ninguna'}</div>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        if (!prkSeleccionada && prkTickets[0]) {
+          seleccionarParqueadero(prkTickets[0].radicado);
+        }
+      } catch (err) {
+        contTickets.innerHTML = `<div style="padding:20px; text-align:center; color:#be123c; font-size:12px;">Error cargando parqueaderos (${err.message}).</div>`;
+      }
+    }
+
+    function seleccionarParqueadero(radicado) {
+      const t = prkTickets.find(x => x.radicado === radicado);
+      if (!t) return;
+      prkSeleccionada = t;
+      document.getElementById('prkRadicado').value = t.radicado;
+      document.getElementById('prkRespuesta').value = t.respuesta_final || t.borrador_respuesta || '';
+      document.getElementById('metaPrkSeleccionada').textContent = `${t.unidad_inmobiliaria} · ${t.tipo_tramite}`;
+      document.getElementById('detallePrkSeleccionada').textContent =
+        `${t.detalle_solicitud}\n\n• Unidad: ${t.unidad_inmobiliaria}\n• Placa solicitada: ${t.placa_solicitada || 'N/A'}\n• Cartera en mora: ${t.tiene_cartera_mora ? 'SÍ' : 'NO'}`;
+      const badge = document.getElementById('badgeEstadoPrk');
+      badge.textContent = t.estado;
+      badge.className = normalizarEstado(t.estado) === 'PENDIENTE' ? 'badge badge-warn' : 'badge badge-done';
+    }
+
+    async function resolverParqueaderoHITL(e) {
+      e.preventDefault();
+      const box = document.getElementById('boxResultadoPrk');
+      const radicado = document.getElementById('prkRadicado').value.trim();
+      const decision = document.getElementById('prkDecision').value;
+      const respuesta_final = document.getElementById('prkRespuesta').value.trim();
+      const analista_id = document.getElementById('analistaId').value.trim();
+
+      try {
+        const res = await fetch('/api/parqueaderos/resolver', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ radicado, decision, respuesta_final, analista_id })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data?.message || `HTTP ${res.status}`);
+        box.style.display = 'block';
+        box.style.background = '#f4fbf8';
+        box.style.border = '1px solid #0d8a6a';
+        box.style.color = '#096c53';
+        box.textContent = `✅ Resuelto y sincronizado:\n${JSON.stringify(data, null, 2)}`;
+        prkSeleccionada = null;
+        await cargarParqueaderosDesdeDB();
+        await cargarCopropietariosDesdeDB();
+        seleccionarParqueadero(radicado);
+      } catch (err) {
+        box.style.display = 'block';
+        box.style.background = '#fffafa';
+        box.style.border = '1px solid #be123c';
+        box.style.color = '#be123c';
+        box.textContent = `❌ Error: ${err.message}`;
+      }
+    }
+
     async function cargarCopropietariosDesdeDB() {
       const contenedor = document.getElementById('listaCopropietarios');
       contenedor.innerHTML = `<div style="padding:28px; text-align:center; color:#475569; font-size:13px;">Consultando censo en Cloudflare D1...</div>`;
@@ -1321,12 +1463,13 @@
       }
 
       contenedor.innerHTML = filtrados.map(c => {
-        const foto = c.foto_url || avatarFallbackUrl(c.nombre_completo);
+        const fallback = avatarFallbackUrl(c.nombre_completo, c.id);
+        const foto = (c.foto_url && c.foto_url.startsWith('./avatars/')) ? c.foto_url : fallback;
         const isSelected = copropietarioSeleccionado && copropietarioSeleccionado.id === c.id;
         return `
           <div class="ticket-item ${isSelected ? 'selected' : ''}" onclick="seleccionarCopropietario('${c.id}')">
             <div style="display:flex; align-items:center; gap:12px;">
-              <img class="avatar-thumb" src="${foto}" alt="${c.nombre_completo}" onerror="this.src='${avatarFallbackUrl(c.nombre_completo)}'" />
+              <img class="avatar-thumb" src="${foto}" alt="${c.nombre_completo}" onerror="this.onerror=null; this.src='${fallback}';" />
               <div>
                 <div class="ticket-meta">
                   <span class="radicado-code">${c.unidad_inmobiliaria}</span>
@@ -1354,13 +1497,14 @@
       badge.className = c.estado_dato === 'ACTIVO' ? 'badge badge-ok' : 'badge badge-danger';
 
       const extra = c.extra || {};
-      const foto = c.foto_url || avatarFallbackUrl(c.nombre_completo);
+      const fallback = avatarFallbackUrl(c.nombre_completo, c.id);
+      const foto = (c.foto_url && c.foto_url.startsWith('./avatars/')) ? c.foto_url : fallback;
       const saldoNum = Number(extra.saldo_adeudado ?? 0);
       const saldoTexto = saldoNum > 0 ? `$ ${saldoNum.toLocaleString('es-CO')} COP` : '$ 0 COP (Al día)';
 
       document.getElementById('contenedorExpedienteCoprop').innerHTML = `
         <div class="profile-hero">
-          <img class="profile-photo-lg" src="${foto}" alt="Foto ${c.nombre_completo}" onerror="this.src='${avatarFallbackUrl(c.nombre_completo)}'" />
+          <img class="profile-photo-lg" src="${foto}" alt="Foto ${c.nombre_completo}" onerror="this.onerror=null; this.src='${fallback}';" />
           <div class="profile-hero-info">
             <div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:6px;">
               <span class="badge badge-done">${c.copropiedad}</span>
@@ -1725,134 +1869,8 @@
     cargarCopropietariosDesdeDB();
     cargarCarteraDesdeDB();
     cargarConvivenciaDesdeDB();
-  
-    let prkTickets = [];
-    let prkCeldas = [];
-    let prkSeleccionada = null;
-
-    async function cargarParqueaderosDesdeDB() {
-      const contTickets = document.getElementById('listaParqueaderos');
-      const contCeldas = document.getElementById('listaCeldasParqueadero');
-      if (!contTickets || !contCeldas) return;
-
-      contTickets.innerHTML = '<div style="padding:20px; text-align:center; color:#475569; font-size:13px;">Consultando parqueaderos en D1...</div>';
-      try {
-        const res = await fetch('/api/parqueaderos/estado');
-        if (!res.ok) throw new Error('HTTP ' + res.status);
-        const data = await res.json();
-        prkTickets = Array.isArray(data?.tickets) ? data.tickets : [];
-        prkCeldas = Array.isArray(data?.celdas) ? data.celdas : [];
-
-        const pend = prkTickets.filter(t => normalizarEstado(t.estado) === 'PENDIENTE').length;
-        const disp = prkCeldas.filter(c => normalizarEstado(c.estado_celda) === 'DISPONIBLE').length;
-        const ocup = prkCeldas.filter(c => ['ASIGNADO', 'OCUPADO_VISITANTE'].includes(normalizarEstado(c.estado_celda))).length;
-
-        document.getElementById('kpiPrkPendientes').textContent = pend;
-        document.getElementById('navBadgeParqueaderos').textContent = pend;
-        document.getElementById('kpiPrkDisponibles').textContent = disp;
-        document.getElementById('kpiPrkOcupadas').textContent = ocup;
-
-        if (!prkTickets.length) {
-          contTickets.innerHTML = '<div style="padding:20px; text-align:center; color:#64748b; font-size:13px;">No hay solicitudes en <code>tickets_parqueaderos</code>.</div>';
-        } else {
-          contTickets.innerHTML = prkTickets.map(t => {
-            const sel = prkSeleccionada?.radicado === t.radicado ? ' selected' : '';
-            const placaBadge = t.placa_solicitada ? '<span class="badge badge-ok">Placa: ' + t.placa_solicitada + '</span>' : '';
-            const estBadgeCls = normalizarEstado(t.estado) === 'PENDIENTE' ? 'badge-warn' : 'badge-done';
-            return '<div class="ticket-item' + sel + '" onclick="seleccionarParqueadero(\'' + t.radicado + '\')">' +
-              '<div>' +
-                '<div class="ticket-meta">' +
-                  '<span class="radicado-code">' + t.radicado + '</span>' +
-                  '<span class="badge badge-neutral">' + t.tipo_tramite + '</span>' +
-                  placaBadge +
-                  '<span class="badge ' + estBadgeCls + '">' + t.estado + '</span>' +
-                '</div>' +
-                '<div class="ticket-desc"><strong>' + t.unidad_inmobiliaria + '</strong> · ' + t.detalle_solicitud + '</div>' +
-                '<div class="ticket-contact">Mora titular: ' + (t.tiene_cartera_mora ? 'SÍ (Restricción RPH)' : 'NO') + '</div>' +
-              '</div>' +
-              '<button type="button" class="btn btn-active">Gestionar →</button>' +
-            '</div>';
-          }).join('');
-        }
-
-        contCeldas.innerHTML = prkCeldas.map(c => {
-          const estadoC = normalizarEstado(c.estado_celda);
-          const badgeCls = estadoC === 'DISPONIBLE' ? 'badge-ok' : (estadoC === 'MANTENIMIENTO' ? 'badge-warn' : 'badge-neutral');
-          const descCelda = c.unidad_inmobiliaria ? ('Unidad: <strong>' + c.unidad_inmobiliaria + '</strong>') : 'Celda libre para asignación / visitante';
-          return '<div class="ticket-item" style="cursor:default;">' +
-            '<div>' +
-              '<div class="ticket-meta">' +
-                '<span class="radicado-code">' + c.numero_celda + '</span>' +
-                '<span class="badge badge-neutral">' + c.tipo_celda + '</span>' +
-                '<span class="badge ' + badgeCls + '">' + c.estado_celda + '</span>' +
-              '</div>' +
-              '<div class="ticket-desc">' + descCelda + '</div>' +
-              '<div class="ticket-contact">Placa autorizada: ' + (c.placa_autorizada || 'Ninguna') + '</div>' +
-            '</div>' +
-          '</div>';
-        }).join('');
-
-        if (!prkSeleccionada && prkTickets[0]) {
-          seleccionarParqueadero(prkTickets[0].radicado);
-        }
-      } catch (err) {
-        contTickets.innerHTML = '<div style="padding:20px; text-align:center; color:#be123c; font-size:12px;">Error cargando parqueaderos (' + err.message + ').</div>';
-      }
-    }
-
-    function seleccionarParqueadero(radicado) {
-      const t = prkTickets.find(x => x.radicado === radicado);
-      if (!t) return;
-      prkSeleccionada = t;
-      document.getElementById('prkRadicado').value = t.radicado;
-      document.getElementById('prkRespuesta').value = t.respuesta_final || t.borrador_respuesta || '';
-      document.getElementById('metaPrkSeleccionada').textContent = t.unidad_inmobiliaria + ' · ' + t.tipo_tramite;
-      document.getElementById('detallePrkSeleccionada').textContent =
-        t.detalle_solicitud +
-        '\n\n• Unidad: ' + t.unidad_inmobiliaria +
-        '\n• Placa solicitada: ' + (t.placa_solicitada || 'N/A') +
-        '\n• Cartera en mora: ' + (t.tiene_cartera_mora ? 'SÍ' : 'NO');
-      const badge = document.getElementById('badgeEstadoPrk');
-      badge.textContent = t.estado;
-      badge.className = normalizarEstado(t.estado) === 'PENDIENTE' ? 'badge badge-warn' : 'badge badge-done';
-    }
-
-    async function resolverParqueaderoHITL(e) {
-      e.preventDefault();
-      const box = document.getElementById('boxResultadoPrk');
-      const radicado = document.getElementById('prkRadicado').value.trim();
-      const decision = document.getElementById('prkDecision').value;
-      const respuesta_final = document.getElementById('prkRespuesta').value.trim();
-      const analista_id = document.getElementById('analistaId').value.trim();
-
-      try {
-        const res = await fetch('/api/parqueaderos/resolver', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ radicado, decision, respuesta_final, analista_id })
-        });
-        const data = await res.json();
-        if (!res.ok) throw new Error(data?.message || ('HTTP ' + res.status));
-        box.style.display = 'block';
-        box.style.background = '#f4fbf8';
-        box.style.border = '1px solid #0d8a6a';
-        box.style.color = '#096c53';
-        box.textContent = '✅ Resuelto y sincronizado:\n' + JSON.stringify(data, null, 2);
-        prkSeleccionada = null;
-        await cargarParqueaderosDesdeDB();
-        await cargarCopropietariosDesdeDB();
-        seleccionarParqueadero(radicado);
-      } catch (err) {
-        box.style.display = 'block';
-        box.style.background = '#fffafa';
-        box.style.border = '1px solid #be123c';
-        box.style.color = '#be123c';
-        box.textContent = '❌ Error: ' + err.message;
-      }
-    }
-
-    cargarParqueaderosDesdeDB();</script>
+    cargarParqueaderosDesdeDB();
+  </script>
 </body>
 </html>
-
 

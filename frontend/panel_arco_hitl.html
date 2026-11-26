@@ -1725,7 +1725,134 @@
     cargarCopropietariosDesdeDB();
     cargarCarteraDesdeDB();
     cargarConvivenciaDesdeDB();
-  </script>
+  
+    let prkTickets = [];
+    let prkCeldas = [];
+    let prkSeleccionada = null;
+
+    async function cargarParqueaderosDesdeDB() {
+      const contTickets = document.getElementById('listaParqueaderos');
+      const contCeldas = document.getElementById('listaCeldasParqueadero');
+      if (!contTickets || !contCeldas) return;
+
+      contTickets.innerHTML = '<div style="padding:20px; text-align:center; color:#475569; font-size:13px;">Consultando parqueaderos en D1...</div>';
+      try {
+        const res = await fetch('/api/parqueaderos/estado');
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const data = await res.json();
+        prkTickets = Array.isArray(data?.tickets) ? data.tickets : [];
+        prkCeldas = Array.isArray(data?.celdas) ? data.celdas : [];
+
+        const pend = prkTickets.filter(t => normalizarEstado(t.estado) === 'PENDIENTE').length;
+        const disp = prkCeldas.filter(c => normalizarEstado(c.estado_celda) === 'DISPONIBLE').length;
+        const ocup = prkCeldas.filter(c => ['ASIGNADO', 'OCUPADO_VISITANTE'].includes(normalizarEstado(c.estado_celda))).length;
+
+        document.getElementById('kpiPrkPendientes').textContent = pend;
+        document.getElementById('navBadgeParqueaderos').textContent = pend;
+        document.getElementById('kpiPrkDisponibles').textContent = disp;
+        document.getElementById('kpiPrkOcupadas').textContent = ocup;
+
+        if (!prkTickets.length) {
+          contTickets.innerHTML = '<div style="padding:20px; text-align:center; color:#64748b; font-size:13px;">No hay solicitudes en <code>tickets_parqueaderos</code>.</div>';
+        } else {
+          contTickets.innerHTML = prkTickets.map(t => {
+            const sel = prkSeleccionada?.radicado === t.radicado ? ' selected' : '';
+            const placaBadge = t.placa_solicitada ? '<span class="badge badge-ok">Placa: ' + t.placa_solicitada + '</span>' : '';
+            const estBadgeCls = normalizarEstado(t.estado) === 'PENDIENTE' ? 'badge-warn' : 'badge-done';
+            return '<div class="ticket-item' + sel + '" onclick="seleccionarParqueadero(\'' + t.radicado + '\')">' +
+              '<div>' +
+                '<div class="ticket-meta">' +
+                  '<span class="radicado-code">' + t.radicado + '</span>' +
+                  '<span class="badge badge-neutral">' + t.tipo_tramite + '</span>' +
+                  placaBadge +
+                  '<span class="badge ' + estBadgeCls + '">' + t.estado + '</span>' +
+                '</div>' +
+                '<div class="ticket-desc"><strong>' + t.unidad_inmobiliaria + '</strong> · ' + t.detalle_solicitud + '</div>' +
+                '<div class="ticket-contact">Mora titular: ' + (t.tiene_cartera_mora ? 'SÍ (Restricción RPH)' : 'NO') + '</div>' +
+              '</div>' +
+              '<button type="button" class="btn btn-active">Gestionar →</button>' +
+            '</div>';
+          }).join('');
+        }
+
+        contCeldas.innerHTML = prkCeldas.map(c => {
+          const estadoC = normalizarEstado(c.estado_celda);
+          const badgeCls = estadoC === 'DISPONIBLE' ? 'badge-ok' : (estadoC === 'MANTENIMIENTO' ? 'badge-warn' : 'badge-neutral');
+          const descCelda = c.unidad_inmobiliaria ? ('Unidad: <strong>' + c.unidad_inmobiliaria + '</strong>') : 'Celda libre para asignación / visitante';
+          return '<div class="ticket-item" style="cursor:default;">' +
+            '<div>' +
+              '<div class="ticket-meta">' +
+                '<span class="radicado-code">' + c.numero_celda + '</span>' +
+                '<span class="badge badge-neutral">' + c.tipo_celda + '</span>' +
+                '<span class="badge ' + badgeCls + '">' + c.estado_celda + '</span>' +
+              '</div>' +
+              '<div class="ticket-desc">' + descCelda + '</div>' +
+              '<div class="ticket-contact">Placa autorizada: ' + (c.placa_autorizada || 'Ninguna') + '</div>' +
+            '</div>' +
+          '</div>';
+        }).join('');
+
+        if (!prkSeleccionada && prkTickets[0]) {
+          seleccionarParqueadero(prkTickets[0].radicado);
+        }
+      } catch (err) {
+        contTickets.innerHTML = '<div style="padding:20px; text-align:center; color:#be123c; font-size:12px;">Error cargando parqueaderos (' + err.message + ').</div>';
+      }
+    }
+
+    function seleccionarParqueadero(radicado) {
+      const t = prkTickets.find(x => x.radicado === radicado);
+      if (!t) return;
+      prkSeleccionada = t;
+      document.getElementById('prkRadicado').value = t.radicado;
+      document.getElementById('prkRespuesta').value = t.respuesta_final || t.borrador_respuesta || '';
+      document.getElementById('metaPrkSeleccionada').textContent = t.unidad_inmobiliaria + ' · ' + t.tipo_tramite;
+      document.getElementById('detallePrkSeleccionada').textContent =
+        t.detalle_solicitud +
+        '\n\n• Unidad: ' + t.unidad_inmobiliaria +
+        '\n• Placa solicitada: ' + (t.placa_solicitada || 'N/A') +
+        '\n• Cartera en mora: ' + (t.tiene_cartera_mora ? 'SÍ' : 'NO');
+      const badge = document.getElementById('badgeEstadoPrk');
+      badge.textContent = t.estado;
+      badge.className = normalizarEstado(t.estado) === 'PENDIENTE' ? 'badge badge-warn' : 'badge badge-done';
+    }
+
+    async function resolverParqueaderoHITL(e) {
+      e.preventDefault();
+      const box = document.getElementById('boxResultadoPrk');
+      const radicado = document.getElementById('prkRadicado').value.trim();
+      const decision = document.getElementById('prkDecision').value;
+      const respuesta_final = document.getElementById('prkRespuesta').value.trim();
+      const analista_id = document.getElementById('analistaId').value.trim();
+
+      try {
+        const res = await fetch('/api/parqueaderos/resolver', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ radicado, decision, respuesta_final, analista_id })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data?.message || ('HTTP ' + res.status));
+        box.style.display = 'block';
+        box.style.background = '#f4fbf8';
+        box.style.border = '1px solid #0d8a6a';
+        box.style.color = '#096c53';
+        box.textContent = '✅ Resuelto y sincronizado:\n' + JSON.stringify(data, null, 2);
+        prkSeleccionada = null;
+        await cargarParqueaderosDesdeDB();
+        await cargarCopropietariosDesdeDB();
+        seleccionarParqueadero(radicado);
+      } catch (err) {
+        box.style.display = 'block';
+        box.style.background = '#fffafa';
+        box.style.border = '1px solid #be123c';
+        box.style.color = '#be123c';
+        box.textContent = '❌ Error: ' + err.message;
+      }
+    }
+
+    cargarParqueaderosDesdeDB();</script>
 </body>
 </html>
+
 

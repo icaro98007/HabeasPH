@@ -1,4 +1,6 @@
-﻿const CORS_HEADERS = {
+﻿import { handleCarteraRoutes } from "./cartera_module.js";
+
+const CORS_HEADERS = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
   "Access-Control-Allow-Headers": "Content-Type, Authorization",
@@ -12,6 +14,25 @@ function jsonResponse(data, status = 200) {
       ...CORS_HEADERS,
     },
   });
+}
+
+function escapeHtml(str = "") {
+  return String(str)
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;")
+    .replaceAll("'", "&#39;");
+}
+
+async function sha256Hex(texto) {
+  const buf = await crypto.subtle.digest(
+    "SHA-256",
+    new TextEncoder().encode(texto)
+  );
+  return Array.from(new Uint8Array(buf))
+    .map((b) => b.toString(16).padStart(2, "0"))
+    .join("");
 }
 
 function calcularSemaforoSLA(fechaLimiteIso) {
@@ -50,6 +71,17 @@ async function registrarAuditoria(env, {
   accion,
   detalle = {},
 }) {
+  if (!env?.DB) return;
+
+  const ts = new Date().toISOString();
+  const detalleConSello = {
+    ...detalle,
+    timestamp_utc: ts,
+    hash_sha256: await sha256Hex(
+      `${ticketId ?? ""}|${copropiedadId ?? ""}|${actorId}|${accion}|${JSON.stringify(detalle)}|${ts}`
+    ),
+  };
+
   await env.DB.prepare(
     `INSERT INTO auditoria_logs
       (ticket_id, copropiedad_id, actor_tipo, actor_id, accion, detalle)
@@ -61,12 +93,16 @@ async function registrarAuditoria(env, {
       actorTipo,
       actorId,
       accion,
-      JSON.stringify(detalle)
+      JSON.stringify(detalleConSello)
     )
     .run();
 }
 
 async function handleGetPendientes(env) {
+  if (!env?.DB) {
+    return jsonResponse({ tickets: [], warning: "Base de datos D1 no vinculada" });
+  }
+
   const { results } = await env.DB.prepare(
     `SELECT
       t.id,
@@ -140,6 +176,10 @@ async function handleGetPendientes(env) {
 }
 
 async function handleGetTitulares(env) {
+  if (!env?.DB) {
+    return jsonResponse({ titulares: [], warning: "Base de datos D1 no vinculada" });
+  }
+
   const { results } = await env.DB.prepare(
     `SELECT
       t.id,
@@ -214,6 +254,9 @@ async function mutarTitularEnDB(env, ticket, payload) {
     }
     if (payload.nuevo_correo) {
       nuevoCorreo = payload.nuevo_correo;
+    }
+    if (typeof payload.tiene_cartera_mora === "boolean") {
+      nuevaMora = payload.tiene_cartera_mora ? 1 : 0;
     }
   } else if (accionBD === "SUPRIMIR_SECUNDARIOS") {
     extra.biometria_porteria = false;
@@ -316,8 +359,8 @@ async function enviarCorreoNotificacion(env, { destinatario, radicado, decision,
       </div>
       <div style="padding: 24px;">
         <p style="margin-top: 0;">Cordial saludo,</p>
-        <p>Le informamos que su solicitud registrada bajo el radicado <strong>${radicado}</strong> ha sido gestionada con estado: <strong>${decision}</strong>.</p>
-        <div style="background: #f8fafc; border-left: 4px solid #0d8a6a; padding: 14px 16px; margin: 18px 0; white-space: pre-wrap; font-size: 14px; color: #1e293b;">${respuestaFinal}</div>
+        <p>Le informamos que su solicitud registrada bajo el radicado <strong>${escapeHtml(radicado)}</strong> ha sido gestionada con estado: <strong>${escapeHtml(decision)}</strong>.</p>
+        <div style="background: #f8fafc; border-left: 4px solid #0d8a6a; padding: 14px 16px; margin: 18px 0; white-space: pre-wrap; font-size: 14px; color: #1e293b;">${escapeHtml(respuestaFinal)}</div>
         <p style="font-size: 12px; color: #64748b; margin-bottom: 0;">Esta respuesta queda trazada en la bitácora de auditoría de la copropiedad.</p>
       </div>
     </div>
@@ -345,6 +388,10 @@ async function enviarCorreoNotificacion(env, { destinatario, radicado, decision,
 }
 
 async function handleResolverTicket(request, env) {
+  if (!env?.DB) {
+    return jsonResponse({ ok: false, message: "Base de datos D1 no vinculada." }, 500);
+  }
+
   const payload = await request.json().catch(() => null);
   if (!payload || !payload.radicado) {
     return jsonResponse({ ok: false, message: "Falta el campo radicado." }, 400);
@@ -368,6 +415,17 @@ async function handleResolverTicket(request, env) {
   }
 
   const modo = payload.modo_operacion || "RESOLVER_Y_NOTIFICAR";
+
+  if (modo !== "APLICAR_BD_TITULAR" && ["RESUELTO", "RECHAZADO_LEGAL"].includes(ticket.estado)) {
+    return jsonResponse(
+      {
+        ok: false,
+        status: "TICKET_YA_CERRADO",
+        message: `El ticket ${radicado} ya se encuentra en estado ${ticket.estado}.`,
+      },
+      409
+    );
+  }
 
   try {
     if (modo === "APLICAR_BD_TITULAR") {
@@ -464,6 +522,11 @@ export default {
   async fetch(request, env) {
     if (request.method === "OPTIONS") {
       return new Response(null, { status: 204, headers: CORS_HEADERS });
+    }
+
+    const carteraResp = await handleCarteraRoutes(request, env);
+    if (carteraResp) {
+      return carteraResp;
     }
 
     const url = new URL(request.url);

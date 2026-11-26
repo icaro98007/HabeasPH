@@ -1,5 +1,6 @@
 ﻿import { handleCarteraRoutes } from "./cartera_module.js";
 import { handleConvivenciaRoutes } from "./convivencia_module.js";
+import { handleParqueaderosRoutes } from "./parqueaderos_module.js";
 
 
 const CORS_HEADERS = {
@@ -535,6 +536,11 @@ export default {
     if (convivenciaResp) {
       return convivenciaResp;
     }
+    const parqueaderosResp = await handleParqueaderosRoutes(request, env);
+    if (parqueaderosResp) {
+      return parqueaderosResp;
+    }
+
 
     const url = new URL(request.url);
 

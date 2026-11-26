@@ -489,6 +489,10 @@
             <span>🏘️ PQR y Convivencia</span>
             <span id="navBadgeConvivencia" class="nav-badge">0</span>
           </button>
+          <button type="button" id="nav-parqueaderos" class="nav-item" onclick="cambiarModulo('parqueaderos')">
+            <span>🚗 Parqueaderos</span>
+            <span id="navBadgeParqueaderos" class="nav-badge">0</span>
+          </button>
           <button type="button" id="nav-copropietarios" class="nav-item" onclick="cambiarModulo('copropietarios')">
             <span>🏢 Copropietarios</span>
             <span id="navBadgeCoprop" class="nav-badge">0</span>
@@ -815,6 +819,92 @@
         </div>
       </div>
 
+      <div id="view-parqueaderos" class="view-section">
+        <section class="kpi-grid">
+          <div class="card kpi-card">
+            <div class="kpi-label">Trámites Pendientes</div>
+            <div id="kpiPrkPendientes" class="kpi-value">0</div>
+            <div class="kpi-sub">Placas, sorteos y visitantes</div>
+          </div>
+          <div class="card kpi-card card-emerald">
+            <div class="kpi-label">Celdas Disponibles</div>
+            <div id="kpiPrkDisponibles" class="kpi-value">0</div>
+            <div class="kpi-sub">Comunales y visitantes libres</div>
+          </div>
+          <div class="card kpi-card">
+            <div class="kpi-label">Celdas Asignadas / Ocupadas</div>
+            <div id="kpiPrkOcupadas" class="kpi-value">0</div>
+            <div class="kpi-sub">Control de acceso portería</div>
+          </div>
+          <div class="card kpi-card" style="display:flex; flex-direction:column; justify-content:space-between;">
+            <div class="kpi-label">Parqueaderos D1</div>
+            <button type="button" class="btn btn-active" style="margin-top:8px;" onclick="cargarParqueaderosDesdeDB()">↻ Actualizar Celdas</button>
+          </div>
+        </section>
+
+        <div class="workspace-grid">
+          <section class="card">
+            <div class="panel-header">
+              <div>
+                <div class="panel-title">Solicitudes de Parqueaderos</div>
+                <div class="panel-subtitle">Cambio de placa, sorteo y novedades</div>
+              </div>
+            </div>
+            <div id="listaParqueaderos" class="ticket-list"></div>
+
+            <div class="panel-header" style="margin-top: 20px;">
+              <div>
+                <div class="panel-title">Estado de Celdas (parqueaderos_celdas)</div>
+                <div class="panel-subtitle">Sincronización en tiempo real con D1</div>
+              </div>
+            </div>
+            <div id="listaCeldasParqueadero" class="ticket-list"></div>
+          </section>
+
+          <section class="card">
+            <div class="panel-header">
+              <div>
+                <div class="panel-title">Despacho de Parqueaderos HITL</div>
+                <div class="panel-subtitle">Actualiza celda/titular y sella hash SHA-256</div>
+              </div>
+              <span id="badgeEstadoPrk" class="badge badge-neutral">Sin selección</span>
+            </div>
+
+            <div class="peticion-box">
+              <div class="peticion-header">
+                <span class="peticion-title">Detalle del Trámite</span>
+                <span id="metaPrkSeleccionada" class="peticion-meta"></span>
+              </div>
+              <div id="detallePrkSeleccionada" class="peticion-body">Selecciona una solicitud de parqueadero en la bandeja izquierda.</div>
+            </div>
+
+            <form id="formParqueaderos" onsubmit="resolverParqueaderoHITL(event)">
+              <div class="form-group">
+                <label>Radicado Parqueadero *</label>
+                <input id="prkRadicado" class="mono-green" type="text" required readonly />
+              </div>
+
+              <div class="form-group">
+                <label>Decisión *</label>
+                <select id="prkDecision">
+                  <option value="APROBADO">APROBADO (Aplicar y Sellar)</option>
+                  <option value="RECHAZADO">RECHAZADO (No cumple RPH / Cartera)</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label>Respuesta de Fondo al Titular *</label>
+                <textarea id="prkRespuesta" rows="5" required></textarea>
+              </div>
+
+              <button type="submit" id="btnResolverPrk" class="btn-primary">Resolver, Sincronizar y Sellar SHA-256</button>
+            </form>
+
+            <div id="boxResultadoPrk" class="result-box"></div>
+          </section>
+        </div>
+      </div>
+
       <div id="view-copropietarios" class="view-section">
         <section class="kpi-grid">
           <div class="card kpi-card">
@@ -940,6 +1030,7 @@
       document.getElementById(`nav-${modulo}`).classList.add('active');
       document.getElementById(`view-${modulo}`).classList.add('active');
 
+      if (modulo === 'parqueaderos') cargarParqueaderosDesdeDB();
       if (modulo === 'cartera') cargarCarteraDesdeDB();
       if (modulo === 'convivencia') cargarConvivenciaDesdeDB();
       if (modulo === 'copropietarios') {
@@ -1637,3 +1728,4 @@
   </script>
 </body>
 </html>
+

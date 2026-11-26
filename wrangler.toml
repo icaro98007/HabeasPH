@@ -1,0 +1,12 @@
+name = "habeasph"
+main = "src/index.js"
+compatibility_date = "2026-11-26"
+
+[assets]
+directory = "./frontend"
+binding = "ASSETS"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "habeasph-db"
+database_id = "2a7008e1-9708-4d0f-a813-1e30397c819c"

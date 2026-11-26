@@ -1,7 +1,11 @@
-﻿CREATE TABLE IF NOT EXISTS cartera_unidades (
-    id INTEGER PRIMARY KEY AUTOINCREMENT,
-    copropiedad_id INTEGER NOT NULL,
-    titular_id INTEGER NOT NULL,
+﻿DROP TABLE IF EXISTS tickets_cartera;
+DROP TABLE IF EXISTS cartera_unidades;
+DROP TABLE IF EXISTS tickets_convivencia;
+
+CREATE TABLE cartera_unidades (
+    id TEXT PRIMARY KEY,
+    copropiedad_id TEXT NOT NULL,
+    titular_id TEXT NOT NULL,
     unidad_inmobiliaria TEXT NOT NULL,
     coeficiente REAL DEFAULT 0.0,
     saldo_capital INTEGER DEFAULT 0,
@@ -16,11 +20,11 @@
     FOREIGN KEY (titular_id) REFERENCES titulares(id)
 );
 
-CREATE TABLE IF NOT EXISTS tickets_cartera (
-    id INTEGER PRIMARY KEY AUTOINCREMENT,
+CREATE TABLE tickets_cartera (
+    id TEXT PRIMARY KEY,
     radicado TEXT UNIQUE NOT NULL,
-    copropiedad_id INTEGER NOT NULL,
-    titular_id INTEGER NOT NULL,
+    copropiedad_id TEXT NOT NULL,
+    titular_id TEXT NOT NULL,
     unidad_inmobiliaria TEXT NOT NULL,
     canal_origen TEXT DEFAULT 'WHATSAPP'
         CHECK(canal_origen IN ('WHATSAPP', 'EMAIL', 'WEB')),
@@ -38,11 +42,11 @@ CREATE TABLE IF NOT EXISTS tickets_cartera (
     FOREIGN KEY (titular_id) REFERENCES titulares(id)
 );
 
-CREATE TABLE IF NOT EXISTS tickets_convivencia (
-    id INTEGER PRIMARY KEY AUTOINCREMENT,
+CREATE TABLE tickets_convivencia (
+    id TEXT PRIMARY KEY,
     radicado TEXT UNIQUE NOT NULL,
-    copropiedad_id INTEGER NOT NULL,
-    denunciante_titular_id INTEGER,
+    copropiedad_id TEXT NOT NULL,
+    denunciante_titular_id TEXT,
     unidad_reportada TEXT,
     categoria TEXT NOT NULL
         CHECK(categoria IN ('RUIDO', 'MASCOTAS', 'PARQUEADERO', 'FILTRACIONES', 'OBRAS', 'ZONAS_COMUNES', 'OTRO')),

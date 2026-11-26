@@ -1,1188 +1,1639 @@
 ﻿<!DOCTYPE html>
 <html lang="es">
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Consola HITL · HabeasPH · Gestión Derechos ARCO (Ley 1581 / Ley 675)</title>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
-<style>
-:root {
-  --bg-body: #f1f5f9;
-  --bg-surface: #f8fafc;
-  --bg-card: #ffffff;
-  --bg-hover: #eef6f3;
-  --border: #cbd5e1;
-  --text-main: #09253b;
-  --text-muted: #475569;
-  --text-dim: #64748b;
-  --brand-navy: #09253b;
-  --brand-navy-light: #103756;
-  --brand-green: #0d8a6a;
-  --brand-green-hover: #096c53;
-  --brand-green-bg: rgba(13, 138, 106, 0.12);
-  --brand-navy-bg: rgba(9, 37, 59, 0.08);
-  --rose: #be123c;
-  --amber: #b45309;
-}
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Consola HITL · HabeasPH · Gestión Integral (Ley 1581 / Ley 675)</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+  <style>
+    :root {
+      --bg-body: #f1f5f9;
+      --bg-surface: #f8fafc;
+      --bg-card: #ffffff;
+      --bg-hover: #eef6f3;
+      --border: #cbd5e1;
+      --text-main: #09253b;
+      --text-muted: #475569;
+      --text-dim: #64748b;
+      --brand-navy: #09253b;
+      --brand-navy-light: #103756;
+      --brand-green: #0d8a6a;
+      --brand-green-hover: #096c53;
+      --brand-green-bg: rgba(13, 138, 106, 0.12);
+      --brand-navy-bg: rgba(9, 37, 59, 0.08);
+      --rose: #be123c;
+      --rose-bg: rgba(190, 18, 60, 0.10);
+      --amber: #b45309;
+      --amber-bg: rgba(180, 83, 9, 0.12);
+    }
 
-* { box-sizing: border-box; margin: 0; padding: 0; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
 
-body {
-  background-color: var(--bg-body);
-  color: var(--text-main);
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
-  line-height: 1.5;
-  min-height: 100vh;
-  display: flex;
-  flex-direction: column;
-}
+    body {
+      background-color: var(--bg-body);
+      color: var(--text-main);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      line-height: 1.5;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
 
-header {
-  background: #ffffff;
-  border-bottom: 2px solid var(--brand-navy);
-  position: sticky;
-  top: 0;
-  z-index: 30;
-}
+    header {
+      background: #ffffff;
+      border-bottom: 2px solid var(--brand-navy);
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
 
-.header-inner {
-  max-width: 1680px;
-  margin: 0 auto;
-  padding: 12px 24px;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-}
+    .header-inner {
+      max-width: 1680px;
+      margin: 0 auto;
+      padding: 12px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
 
-.brand { display: flex; align-items: center; gap: 12px; }
+    .brand { display: flex; align-items: center; gap: 12px; }
 
-.brand-icon {
-  width: 44px; height: 44px; border-radius: 12px;
-  background: #ffffff; border: 1.5px solid #cbd5e1;
-  display: flex; align-items: center; justify-content: center;
-  overflow: hidden; padding: 3px;
-}
+    .brand-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: #ffffff;
+      border: 1.5px solid #cbd5e1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      padding: 3px;
+    }
 
-.brand-icon img { width: 100%; height: 100%; object-fit: contain; }
-.brand h1 { font-size: 18px; font-weight: 800; color: var(--brand-navy); }
-.brand h1 span { color: var(--brand-green); }
-.brand p { font-size: 12px; color: var(--text-muted); }
+    .brand-icon img { width: 100%; height: 100%; object-fit: contain; }
+    .brand h1 { font-size: 18px; font-weight: 800; color: var(--brand-navy); }
+    .brand h1 span { color: var(--brand-green); }
+    .brand p { font-size: 12px; color: var(--text-muted); }
 
-.config-bar { display: flex; flex-wrap: wrap; gap: 10px; }
+    .config-bar { display: flex; flex-wrap: wrap; gap: 10px; }
 
-.pill-input {
-  display: flex; align-items: center; gap: 8px;
-  background: var(--bg-surface); border: 1px solid var(--border);
-  border-radius: 10px; padding: 6px 12px; font-size: 12px;
-}
+    .pill-input {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 6px 12px;
+      font-size: 12px;
+    }
 
-.pill-input span { color: var(--text-muted); font-weight: 600; }
-.pill-input input {
-  background: transparent; border: none; color: var(--brand-green);
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: 12px; font-weight: 600; outline: none;
-}
+    .pill-input span { color: var(--text-muted); font-weight: 600; }
+    .pill-input input {
+      background: transparent;
+      border: none;
+      color: var(--brand-green);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px;
+      font-weight: 600;
+      outline: none;
+    }
 
-.dot {
-  width: 8px; height: 8px; border-radius: 50%;
-  background: var(--brand-green);
-  box-shadow: 0 0 0 3px rgba(13, 138, 106, 0.2);
-}
+    .dot {
+      width: 8px; height: 8px; border-radius: 50%;
+      background: var(--brand-green);
+      box-shadow: 0 0 0 3px rgba(13, 138, 106, 0.2);
+    }
 
-.app-shell {
-  display: flex; flex: 1; max-width: 1680px; width: 100%; margin: 0 auto;
-}
+    .app-shell {
+      display: flex;
+      flex: 1;
+      max-width: 1680px;
+      width: 100%;
+      margin: 0 auto;
+    }
 
-.sidebar {
-  width: 240px; background: var(--brand-navy); color: #ffffff;
-  padding: 20px 14px; display: flex; flex-direction: column;
-  justify-content: space-between; flex-shrink: 0;
-}
+    .sidebar {
+      width: 245px;
+      background: var(--brand-navy);
+      color: #ffffff;
+      padding: 20px 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      flex-shrink: 0;
+    }
 
-.nav-section-title {
-  font-size: 10px; text-transform: uppercase; letter-spacing: 0.08em;
-  color: #94a3b8; font-weight: 700; padding: 0 12px 10px;
-}
+    .nav-section-title {
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #94a3b8;
+      font-weight: 700;
+      padding: 0 12px 10px;
+    }
 
-.nav-list { display: flex; flex-direction: column; gap: 6px; }
+    .nav-list { display: flex; flex-direction: column; gap: 6px; }
 
-.nav-item {
-  display: flex; align-items: center; justify-content: space-between; gap: 10px;
-  width: 100%; padding: 11px 14px; border-radius: 10px; border: none;
-  background: transparent; color: #e2e8f0; font-size: 13px; font-weight: 600;
-  text-align: left; cursor: pointer; transition: all 0.15s ease;
-}
+    .nav-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: 10px;
+      border: none;
+      background: transparent;
+      color: #e2e8f0;
+      font-size: 13px;
+      font-weight: 600;
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
 
-.nav-item:hover { background: var(--brand-navy-light); color: #ffffff; }
-.nav-item.active {
-  background: var(--brand-green); color: #ffffff;
-  box-shadow: 0 4px 12px rgba(13, 138, 106, 0.35);
-}
+    .nav-item:hover { background: var(--brand-navy-light); color: #ffffff; }
 
-.nav-badge {
-  background: rgba(255, 255, 255, 0.18); color: #ffffff;
-  font-size: 11px; padding: 1px 7px; border-radius: 999px; font-family: monospace;
-}
+    .nav-item.active {
+      background: var(--brand-green);
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(13, 138, 106, 0.35);
+    }
 
-.sidebar-footer {
-  border-top: 1px solid rgba(255, 255, 255, 0.12);
-  padding-top: 14px; font-size: 11px; color: #94a3b8; padding-left: 8px;
-}
+    .nav-badge {
+      background: rgba(255, 255, 255, 0.18);
+      color: #ffffff;
+      font-size: 11px;
+      padding: 1px 7px;
+      border-radius: 999px;
+      font-family: monospace;
+    }
 
-@media (max-width: 900px) {
-  .app-shell { flex-direction: column; }
-  .sidebar { width: 100%; flex-direction: row; align-items: center; padding: 12px; }
-  .nav-list { flex-direction: row; }
-  .nav-section-title, .sidebar-footer { display: none; }
-}
+    .sidebar-footer {
+      border-top: 1px solid rgba(255, 255, 255, 0.12);
+      padding-top: 14px;
+      font-size: 11px;
+      color: #94a3b8;
+      padding-left: 8px;
+    }
 
-.main-content {
-  flex: 1; padding: 20px 24px 48px; display: flex; flex-direction: column;
-  gap: 16px; min-width: 0;
-}
+    @media (max-width: 900px) {
+      .app-shell { flex-direction: column; }
+      .sidebar { width: 100%; flex-direction: row; align-items: center; padding: 12px; overflow-x: auto; }
+      .nav-list { flex-direction: row; }
+      .nav-section-title, .sidebar-footer { display: none; }
+    }
 
-.view-section { display: none; flex-direction: column; gap: 16px; }
-.view-section.active { display: flex; }
+    .main-content {
+      flex: 1;
+      padding: 20px 24px 48px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      min-width: 0;
+    }
 
-.kpi-grid {
-  display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px;
-}
+    .view-section { display: none; flex-direction: column; gap: 16px; }
+    .view-section.active { display: flex; }
 
-.card {
-  background: var(--bg-card); border: 1px solid var(--border);
-  border-radius: 14px; padding: 18px; box-shadow: 0 4px 14px rgba(9, 37, 59, 0.04);
-}
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 12px;
+    }
 
-.kpi-card { padding: 12px 16px; }
-.kpi-label {
-  font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em;
-  font-weight: 700; color: var(--text-muted);
-}
-.kpi-value { font-size: 24px; font-weight: 800; margin: 2px 0; color: var(--brand-navy); }
-.kpi-sub { font-size: 11px; color: var(--text-dim); }
-.card-rose { border-color: rgba(190, 18, 60, 0.35); background: #fffafa; }
-.card-rose .kpi-label, .card-rose .kpi-value { color: var(--rose); }
-.card-emerald { border-color: rgba(13, 138, 106, 0.4); background: #f4fbf8; }
-.card-emerald .kpi-label, .card-emerald .kpi-value { color: var(--brand-green); }
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      box-shadow: 0 4px 14px rgba(9, 37, 59, 0.04);
+    }
 
-.workspace-grid {
-  display: grid; grid-template-columns: 0.85fr 1.35fr; gap: 18px; align-items: start;
-}
+    .kpi-card { padding: 12px 16px; }
+    .kpi-label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+    .kpi-value { font-size: 24px; font-weight: 800; margin: 2px 0; color: var(--brand-navy); }
+    .kpi-sub { font-size: 11px; color: var(--text-dim); }
+    .card-rose { border-color: rgba(190, 18, 60, 0.35); background: #fffafa; }
+    .card-rose .kpi-label, .card-rose .kpi-value { color: var(--rose); }
+    .card-emerald { border-color: rgba(13, 138, 106, 0.4); background: #f4fbf8; }
+    .card-emerald .kpi-label, .card-emerald .kpi-value { color: var(--brand-green); }
 
-@media (max-width: 1024px) {
-  .workspace-grid { grid-template-columns: 1fr; }
-}
+    .workspace-grid {
+      display: grid;
+      grid-template-columns: 0.85fr 1.35fr;
+      gap: 18px;
+      align-items: start;
+    }
 
-.panel-header {
-  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
-  gap: 12px; padding-bottom: 12px; border-bottom: 1px solid #e2e8f0; margin-bottom: 14px;
-}
+    @media (max-width: 1024px) {
+      .workspace-grid { grid-template-columns: 1fr; }
+    }
 
-.panel-title { font-size: 16px; font-weight: 700; color: var(--brand-navy); }
-.panel-subtitle { font-size: 12px; color: var(--text-muted); }
-.filter-group { display: flex; flex-wrap: wrap; gap: 6px; }
+    .panel-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid #e2e8f0;
+      margin-bottom: 14px;
+    }
 
-.btn {
-  border: 1px solid var(--border); background: #ffffff; color: var(--brand-navy);
-  padding: 6px 12px; border-radius: 9px; font-size: 12px; font-weight: 600;
-  cursor: pointer; transition: all 0.15s ease;
-}
-.btn:hover { background: var(--bg-surface); border-color: var(--brand-navy); }
-.btn:disabled { opacity: 0.6; cursor: not-allowed; }
-.btn-active {
-  background: var(--brand-green-bg); color: var(--brand-green-hover);
-  border-color: var(--brand-green);
-}
+    .panel-title { font-size: 16px; font-weight: 700; color: var(--brand-navy); }
+    .panel-subtitle { font-size: 12px; color: var(--text-muted); }
 
-.btn-primary {
-  width: 100%; background: var(--brand-navy); border: none; color: #ffffff;
-  font-weight: 700; font-size: 14px; padding: 12px 16px; border-radius: 12px;
-  cursor: pointer; transition: background 0.15s ease;
-}
-.btn-primary:hover { background: var(--brand-green); }
+    .filter-group { display: flex; flex-wrap: wrap; gap: 6px; }
 
-.ticket-list {
-  display: flex; flex-direction: column; gap: 10px; max-height: 760px; overflow-y: auto;
-}
+    .btn {
+      border: 1px solid var(--border);
+      background: #ffffff;
+      color: var(--brand-navy);
+      padding: 6px 12px;
+      border-radius: 9px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .btn:hover { background: var(--bg-surface); border-color: var(--brand-navy); }
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+    .btn-active {
+      background: var(--brand-green-bg);
+      color: var(--brand-green-hover);
+      border-color: var(--brand-green);
+    }
 
-.ticket-item {
-  background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 14px;
-  display: flex; align-items: center; justify-content: space-between; gap: 14px;
-  cursor: pointer; transition: border-color 0.15s ease, background 0.15s ease;
-}
-.ticket-item:hover, .ticket-item.selected {
-  background: var(--bg-hover); border-color: var(--brand-green);
-}
+    .btn-primary {
+      width: 100%;
+      background: var(--brand-navy);
+      border: none;
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 14px;
+      padding: 12px 16px;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+    .btn-primary:hover { background: var(--brand-green); }
 
-.ticket-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 5px; }
-.radicado-code {
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-weight: 700; font-size: 13px; color: var(--brand-navy);
-}
+    .ticket-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-height: 760px;
+      overflow-y: auto;
+    }
 
-.badge { padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; }
-.badge-neutral { background: #f1f5f9; color: var(--brand-navy); border: 1px solid #cbd5e1; }
-.badge-ok { background: var(--brand-green-bg); color: var(--brand-green-hover); border: 1px solid rgba(13, 138, 106, 0.35); }
-.badge-warn { background: rgba(180, 83, 9, 0.12); color: var(--amber); border: 1px solid rgba(180, 83, 9, 0.3); }
-.badge-danger { background: rgba(190, 18, 60, 0.10); color: var(--rose); border: 1px solid rgba(190, 18, 60, 0.3); }
-.badge-done { background: var(--brand-navy-bg); color: var(--brand-navy); border: 1px solid rgba(9, 37, 59, 0.25); }
+    .ticket-item {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      cursor: pointer;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+    .ticket-item:hover, .ticket-item.selected {
+      background: var(--bg-hover);
+      border-color: var(--brand-green);
+    }
 
-.ticket-desc { font-size: 13px; color: #334155; margin-bottom: 3px; }
-.ticket-contact { font-size: 11px; color: var(--text-dim); font-family: monospace; }
+    .ticket-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 5px;
+    }
 
-.avatar-thumb {
-  width: 46px; height: 46px; border-radius: 50%; object-fit: cover;
-  border: 2px solid var(--brand-green); background: #e2e8f0; flex-shrink: 0;
-}
+    .radicado-code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-weight: 700;
+      font-size: 13px;
+      color: var(--brand-navy);
+    }
 
-.profile-hero {
-  display: flex; flex-wrap: wrap; align-items: center; gap: 18px;
-  background: linear-gradient(135deg, #f4fbf8 0%, #f8fafc 100%);
-  border: 1px solid rgba(13, 138, 106, 0.3); border-radius: 14px;
-  padding: 18px; margin-bottom: 16px;
-}
+    .badge { padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; }
+    .badge-neutral { background: #f1f5f9; color: var(--brand-navy); border: 1px solid #cbd5e1; }
+    .badge-ok { background: var(--brand-green-bg); color: var(--brand-green-hover); border: 1px solid rgba(13, 138, 106, 0.35); }
+    .badge-warn { background: var(--amber-bg); color: var(--amber); border: 1px solid rgba(180, 83, 9, 0.3); }
+    .badge-danger { background: var(--rose-bg); color: var(--rose); border: 1px solid rgba(190, 18, 60, 0.3); }
+    .badge-done { background: var(--brand-navy-bg); color: var(--brand-navy); border: 1px solid rgba(9, 37, 59, 0.25); }
 
-.profile-photo-lg {
-  width: 96px; height: 96px; border-radius: 16px; object-fit: cover;
-  border: 3px solid var(--brand-navy); background: #ffffff;
-  box-shadow: 0 6px 16px rgba(9, 37, 59, 0.12);
-}
+    .ticket-desc { font-size: 13px; color: #334155; margin-bottom: 3px; }
+    .ticket-contact { font-size: 11px; color: var(--text-dim); font-family: monospace; }
 
-.profile-hero-info h2 { font-size: 20px; font-weight: 800; color: var(--brand-navy); margin-bottom: 4px; }
+    .avatar-thumb {
+      width: 46px; height: 46px; border-radius: 50%; object-fit: cover;
+      border: 2px solid var(--brand-green); background: #e2e8f0; flex-shrink: 0;
+    }
 
-.profile-grid-data {
-  display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-  gap: 12px; margin-bottom: 16px;
-}
+    .profile-hero {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 18px;
+      background: linear-gradient(135deg, #f4fbf8 0%, #f8fafc 100%);
+      border: 1px solid rgba(13, 138, 106, 0.3); border-radius: 14px;
+      padding: 18px; margin-bottom: 16px;
+    }
 
-.data-field {
-  background: var(--bg-surface); border: 1px solid #e2e8f0; border-radius: 10px; padding: 10px 12px;
-}
+    .profile-photo-lg {
+      width: 96px; height: 96px; border-radius: 16px; object-fit: cover;
+      border: 3px solid var(--brand-navy); background: #ffffff;
+    }
 
-.data-field-label {
-  font-size: 10px; text-transform: uppercase; letter-spacing: 0.05em;
-  font-weight: 700; color: var(--text-dim); margin-bottom: 2px;
-}
+    .profile-hero-info h2 { font-size: 20px; font-weight: 800; color: var(--brand-navy); margin-bottom: 4px; }
 
-.data-field-val { font-size: 13px; font-weight: 700; color: var(--brand-navy); word-break: break-word; }
+    .profile-grid-data {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 12px; margin-bottom: 16px;
+    }
 
-.peticion-box {
-  background: var(--bg-surface); border: 1px solid #e2e8f0;
-  border-left: 4px solid var(--brand-navy); border-radius: 10px;
-  padding: 12px 14px; margin-bottom: 14px;
-}
-.ficha-box {
-  background: #f4fbf8; border: 1px solid rgba(13, 138, 106, 0.3);
-  border-left: 4px solid var(--brand-green); border-radius: 10px;
-  padding: 12px 14px; margin-bottom: 16px;
-}
-.db-action-box {
-  background: var(--bg-surface); border: 1px solid var(--border);
-  border-radius: 10px; padding: 12px; margin-bottom: 14px;
-}
-.db-action-footer {
-  display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 10px;
-}
-.db-hint { font-size: 11px; color: var(--text-muted); }
-.peticion-header { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 6px; }
-.peticion-title { font-size: 11px; font-weight: 800; text-transform: uppercase; color: var(--brand-navy); }
-.ficha-title { font-size: 11px; font-weight: 800; text-transform: uppercase; color: var(--brand-green-hover); }
-.peticion-meta { font-size: 11px; color: var(--text-muted); font-family: monospace; }
-.peticion-body { font-size: 13px; color: #1e293b; white-space: pre-wrap; max-height: 150px; overflow-y: auto; }
-.ficha-body { font-family: monospace; font-size: 12px; color: var(--brand-navy); white-space: pre-wrap; max-height: 160px; overflow-y: auto; }
+    .data-field {
+      background: var(--bg-surface); border: 1px solid #e2e8f0;
+      border-radius: 10px; padding: 10px 12px;
+    }
 
-.form-group { margin-bottom: 12px; }
-.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-label { display: block; font-size: 12px; font-weight: 700; color: var(--brand-navy); margin-bottom: 5px; }
+    .data-field-label {
+      font-size: 10px; text-transform: uppercase; letter-spacing: 0.05em;
+      font-weight: 700; color: var(--text-dim); margin-bottom: 2px;
+    }
 
-input[type="text"], select, textarea {
-  width: 100%; background: #ffffff; border: 1px solid var(--border);
-  border-radius: 10px; padding: 9px 12px; color: var(--brand-navy);
-  font-size: 13px; font-family: inherit; outline: none;
-}
-input[type="text"]:focus, select:focus, textarea:focus {
-  border-color: var(--brand-green); box-shadow: 0 0 0 3px rgba(13, 138, 106, 0.12);
-}
+    .data-field-val { font-size: 13px; font-weight: 700; color: var(--brand-navy); word-break: break-word; }
 
-.mono-green { font-family: monospace !important; color: var(--brand-green-hover) !important; font-weight: 700; }
+    .peticion-box {
+      background: var(--bg-surface); border: 1px solid #e2e8f0;
+      border-left: 4px solid var(--brand-navy); border-radius: 10px;
+      padding: 12px 14px; margin-bottom: 14px;
+    }
 
-.result-box {
-  margin-top: 14px; padding: 12px; border-radius: 12px;
-  font-family: monospace; font-size: 12px; white-space: pre-wrap; display: none;
-}
+    .ficha-box {
+      background: #f4fbf8; border: 1px solid rgba(13, 138, 106, 0.3);
+      border-left: 4px solid var(--brand-green); border-radius: 10px;
+      padding: 12px 14px; margin-bottom: 16px;
+    }
 
-.modal-backdrop {
-  position: fixed; inset: 0; background: rgba(9, 37, 59, 0.45);
-  display: none; align-items: center; justify-content: center; padding: 16px; z-index: 50;
-}
-.modal-backdrop.open { display: flex; }
-.modal-card {
-  background: #ffffff; border: 1px solid var(--border); border-radius: 16px;
-  max-width: 440px; width: 100%; padding: 24px;
-}
-.modal-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 16px; }
-</style>
+    .db-action-box {
+      background: var(--bg-surface); border: 1px solid var(--border);
+      border-radius: 10px; padding: 12px; margin-bottom: 14px;
+    }
+
+    .db-action-footer {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 10px;
+    }
+
+    .db-hint { font-size: 11px; color: var(--text-muted); }
+    .peticion-header { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 6px; }
+    .peticion-title { font-size: 11px; font-weight: 800; text-transform: uppercase; color: var(--brand-navy); }
+    .ficha-title { font-size: 11px; font-weight: 800; text-transform: uppercase; color: var(--brand-green-hover); }
+    .peticion-meta { font-size: 11px; color: var(--text-muted); font-family: monospace; }
+    .peticion-body { font-size: 13px; color: #1e293b; white-space: pre-wrap; max-height: 150px; overflow-y: auto; }
+    .ficha-body { font-family: monospace; font-size: 12px; color: var(--brand-navy); white-space: pre-wrap; max-height: 160px; overflow-y: auto; }
+
+    .form-group { margin-bottom: 12px; }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    label { display: block; font-size: 12px; font-weight: 700; color: var(--brand-navy); margin-bottom: 5px; }
+
+    input[type="text"], select, textarea {
+      width: 100%; background: #ffffff; border: 1px solid var(--border);
+      border-radius: 10px; padding: 9px 12px; color: var(--brand-navy);
+      font-size: 13px; font-family: inherit; outline: none;
+    }
+    input[type="text"]:focus, select:focus, textarea:focus {
+      border-color: var(--brand-green);
+      box-shadow: 0 0 0 3px rgba(13, 138, 106, 0.12);
+    }
+
+    .mono-green { font-family: monospace !important; color: var(--brand-green-hover) !important; font-weight: 700; }
+
+    .result-box {
+      margin-top: 14px; padding: 12px; border-radius: 12px;
+      font-family: monospace; font-size: 12px; white-space: pre-wrap; display: none;
+    }
+
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(9, 37, 59, 0.45);
+      display: none; align-items: center; justify-content: center; padding: 16px; z-index: 50;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-card {
+      background: #ffffff; border: 1px solid var(--border); border-radius: 16px;
+      max-width: 440px; width: 100%; padding: 24px;
+    }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 16px; }
+  </style>
 </head>
 <body>
 
-<header>
-<div class="header-inner">
-  <div class="brand">
-    <div class="brand-icon">
-      <img src="./logo-habeasph.jpg" alt="Logo HabeasPH"
-        onerror="this.style.display='none'; document.getElementById('escudoFallbackSvg').style.display='block';" />
-      <svg id="escudoFallbackSvg" viewBox="0 0 64 72" width="30" height="34" style="display:none;" aria-hidden="true">
-        <path d="M32 4 L56 14 V34 C56 50 45 61 32 68 C19 61 8 50 8 34 V14 Z" fill="none" stroke="#09253b" stroke-width="5.5" />
-        <path d="M20 46 V26 L32 18 L44 26 V33 L33 26 V46" fill="none" stroke="#0d8a6a" stroke-width="4.5" />
-      </svg>
-    </div>
-    <div>
-      <h1>Habeas<span>PH</span> · Consola Integral</h1>
-      <p>Datos protegidos, propiedad horizontal en orden · Ley 1581 de 2012 &amp; Ley 675</p>
-    </div>
-  </div>
-
-  <div class="config-bar">
-    <div class="pill-input">
-      <span>Analista ID:</span>
-      <input id="analistaId" type="text" value="ANALISTA_KPO_01" style="width: 130px;" />
-    </div>
-    <div class="pill-input">
-      <div class="dot"></div>
-      <input id="webhookUrl" type="text"
-        value="/api/arco/resolver-ticket"
-        onchange="guardarWebhookLocal(this.value)"
-        style="width: 240px; color: #09253b;" />
-    </div>
-  </div>
-</div>
-</header>
-
-<div class="app-shell">
-<aside class="sidebar">
-  <div>
-    <div class="nav-section-title">Módulos Operativos</div>
-    <nav class="nav-list">
-      <button type="button" id="nav-tickets" class="nav-item active" onclick="cambiarModulo('tickets')">
-        <span>⚖️ Despacho ARCO</span>
-        <span id="navBadgeTickets" class="nav-badge">0</span>
-      </button>
-      <button type="button" id="nav-copropietarios" class="nav-item" onclick="cambiarModulo('copropietarios')">
-        <span>🏢 Copropietarios</span>
-        <span id="navBadgeCoprop" class="nav-badge">0</span>
-      </button>
-    </nav>
-  </div>
-
-  <div class="sidebar-footer">
-    <div><strong>Cloudflare D1 Edge</strong></div>
-    <div>Cumplimiento Ley 1581</div>
-  </div>
-</aside>
-
-<main class="main-content">
-  <div id="view-tickets" class="view-section active">
-    <section class="kpi-grid">
-      <div class="card kpi-card">
-        <div class="kpi-label">Pendientes HITL</div>
-        <div id="kpiPendientes" class="kpi-value">0</div>
-        <div class="kpi-sub">Requieren validación humana</div>
-      </div>
-      <div class="card kpi-card card-rose">
-        <div class="kpi-label">SLA Crítico / Vencido</div>
-        <div id="kpiCriticos" class="kpi-value">0</div>
-        <div class="kpi-sub">Menos de 48h para cierre legal</div>
-      </div>
-      <div class="card kpi-card card-emerald">
-        <div class="kpi-label">Resueltos en Sesión</div>
-        <div id="kpiResueltos" class="kpi-value">0</div>
-        <div class="kpi-sub">Auditados en auditoria_logs</div>
-      </div>
-      <div class="card kpi-card" style="display:flex; flex-direction:column; justify-content:space-between;">
-        <div class="kpi-label">Sincronización D1</div>
-        <div style="display:flex; gap:8px; margin-top:8px;">
-          <button type="button" class="btn btn-active" style="flex:1;" onclick="cargarBandejaDesdeDB()">↻ Actualizar</button>
-          <button type="button" class="btn" style="flex:1;" onclick="abrirModalNuevoTicket()">+ Manual</button>
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-icon">
+          <img src="./logo-habeasph.jpg" alt="Logo HabeasPH"
+            onerror="this.style.display='none'; document.getElementById('escudoFallbackSvg').style.display='block';" />
+          <svg id="escudoFallbackSvg" viewBox="0 0 64 72" width="30" height="34" style="display:none;" aria-hidden="true">
+            <path d="M32 4 L56 14 V34 C56 50 45 61 32 68 C19 61 8 50 8 34 V14 Z" fill="none" stroke="#09253b" stroke-width="5.5" />
+            <path d="M20 46 V26 L32 18 L44 26 V33 L33 26 V46" fill="none" stroke="#0d8a6a" stroke-width="4.5" />
+          </svg>
         </div>
-      </div>
-    </section>
-
-    <div class="workspace-grid">
-      <section class="card">
-        <div class="panel-header">
-          <div>
-            <div class="panel-title">Bandeja Operativa HITL</div>
-            <div class="panel-subtitle">Ordenados por vencimiento de término legal</div>
-          </div>
-          <div class="filter-group">
-            <button type="button" onclick="filtrarTickets('TODOS')" id="btn-TODOS" class="btn btn-active">Todos</button>
-            <button type="button" onclick="filtrarTickets('PENDIENTE_REVISION')" id="btn-PENDIENTE_REVISION" class="btn">Pendientes</button>
-            <button type="button" onclick="filtrarTickets('RESUELTO')" id="btn-RESUELTO" class="btn">Cerrados</button>
-          </div>
-        </div>
-        <div id="listaTickets" class="ticket-list"></div>
-      </section>
-
-      <section class="card">
-        <div class="panel-header">
-          <div>
-            <div class="panel-title">Despacho de Resolución HITL</div>
-            <div class="panel-subtitle">Actualiza tickets_arco, graba log y notifica al titular</div>
-          </div>
-          <span id="badgeEstadoSeleccionado" class="badge badge-neutral">Sin selección</span>
-        </div>
-
-        <div class="peticion-box">
-          <div class="peticion-header">
-            <span class="peticion-title">Petición Completa del Titular</span>
-            <span id="metaTitularSeleccionado" class="peticion-meta"></span>
-          </div>
-          <div id="textoPeticionCompleta" class="peticion-body">Selecciona un ticket de la bandeja izquierda para leer el requerimiento completo.</div>
-        </div>
-
-        <div class="ficha-box">
-          <div class="peticion-header">
-            <span class="ficha-title">Ficha de Datos en Base de Datos (Titular)</span>
-            <div style="display:flex; gap:6px; flex-wrap:wrap;">
-              <button type="button" class="btn btn-active" style="padding: 3px 9px; font-size: 11px;" onclick="insertarExtractoDatos()">
-                + Volcar datos
-              </button>
-              <button type="button" class="btn" style="padding: 3px 9px; font-size: 11px;" onclick="generarPazYSalvoPDFDesdePanel()">
-                📄 Paz y Salvo PDF
-              </button>
-            </div>
-          </div>
-          <div id="contenidoDatosTitular" class="ficha-body">Selecciona un ticket para inspeccionar los datos del titular.</div>
-        </div>
-
-        <form id="formResolucion" onsubmit="enviarResolucion(event)">
-          <div class="form-group">
-            <label>Radicado del Ticket *</label>
-            <input id="inputRadicado" class="mono-green" type="text" required placeholder="Ej: ARCO-2026-000101" />
-          </div>
-
-          <div class="form-row form-group">
-            <div>
-              <label>Rol Ejecutor</label>
-              <select id="selectActorTipo">
-                <option value="ANALISTA">ANALISTA</option>
-                <option value="LIDER">LIDER</option>
-              </select>
-            </div>
-            <div>
-              <label>Decisión Jurídica *</label>
-              <select id="selectDecision">
-                <option value="RESUELTO">RESUELTO (Procedente)</option>
-                <option value="RECHAZADO">RECHAZADO (Ley 675)</option>
-              </select>
-            </div>
-          </div>
-
-          <div class="form-group">
-            <label>Plantilla Rápida (Opcional)</label>
-            <select onchange="aplicarPlantilla(this.value)">
-              <option value="">-- Seleccionar respuesta base Ley 1581 / Ley 675 --</option>
-              <option value="supresion">Supresión / Revocatoria Aprobada (Art. 15 Ley 1581)</option>
-              <option value="rectificacion">Actualización / Rectificación Ejecutada en Portería</option>
-              <option value="excepcion_ph">Improcedencia por Deber Legal Copropietario (Ley 675 de 2001)</option>
-            </select>
-          </div>
-
-          <div class="db-action-box">
-            <label style="color: var(--brand-navy); margin-bottom: 6px;">Acción sobre Base de Datos (titulares)</label>
-            <select id="selectAccionBD" onchange="toggleCamposEdicion(this.value)">
-              <option value="NINGUNA">Solo responder (Consulta / Acceso / Rechazo Ley 675)</option>
-              <option value="RECTIFICAR_DATOS">Editar / Rectificar datos del titular (Art. 15)</option>
-              <option value="SUPRIMIR_SECUNDARIOS">Suprimir datos secundarios (Biometría / Difusión)</option>
-              <option value="REVOCAR_AUTORIZACION">Revocar autorización de comunicaciones (Ley 675 conserva básicos)</option>
-              <option value="SUPRIMIR_TITULAR">Eliminar / suprimir registro del titular (cuando proceda)</option>
-            </select>
-
-            <div id="camposEdicionTitular" style="display:none; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px;">
-              <input id="editTelefono" type="text" placeholder="Nuevo teléfono (ej. 573158429011)" />
-              <input id="editPlaca" type="text" placeholder="Nueva placa ej. XYZ-987" />
-              <input id="editCorreo" type="text" placeholder="Nuevo correo (opcional)" style="grid-column: span 2;" />
-            </div>
-
-            <div class="db-action-footer">
-              <span class="db-hint">Aplica en D1 y refresca la ficha antes del cierre</span>
-              <button type="button" id="btnAplicarBD" class="btn btn-active" onclick="aplicarCambioEnBD()">
-                Aplicar cambio en BD
-              </button>
-            </div>
-          </div>
-
-          <div class="form-row form-group">
-            <div>
-              <label>Canal de Notificación</label>
-              <select id="selectCanalNotif">
-                <option value="AUTO">AUTO (Canal de origen)</option>
-                <option value="WHATSAPP">WHATSAPP</option>
-                <option value="EMAIL">EMAIL</option>
-              </select>
-            </div>
-            <div>
-              <label>WhatsApp Destino (57...)</label>
-              <input id="inputWhatsappDestino" type="text" placeholder="Ej: 573106999971" />
-            </div>
-          </div>
-
-          <div class="form-group">
-            <label>Respuesta de Fondo al Titular *</label>
-            <textarea id="inputRespuesta" rows="4" required
-              placeholder="Redacte la respuesta motivada que quedará registrada en auditoria_logs..."></textarea>
-          </div>
-
-          <button id="btnSubmit" type="submit" class="btn-primary">
-            Firmar Cierre y Notificar Titular
-          </button>
-        </form>
-
-        <div id="boxResultado" class="result-box"></div>
-      </section>
-    </div>
-  </div>
-
-  <div id="view-copropietarios" class="view-section">
-    <section class="kpi-grid">
-      <div class="card kpi-card">
-        <div class="kpi-label">Total Titulares Registrados</div>
-        <div id="kpiTotalTitulares" class="kpi-value">0</div>
-        <div class="kpi-sub">Base de datos de la copropiedad</div>
-      </div>
-      <div class="card kpi-card card-emerald">
-        <div class="kpi-label">Autorización Vigente</div>
-        <div id="kpiAutorizados" class="kpi-value">0</div>
-        <div class="kpi-sub">Cumplimiento Ley 1581 de 2012</div>
-      </div>
-      <div class="card kpi-card card-rose">
-        <div class="kpi-label">Con Cartera en Mora</div>
-        <div id="kpiMora" class="kpi-value">0</div>
-        <div class="kpi-sub">Sujetos a deber legal Ley 675</div>
-      </div>
-      <div class="card kpi-card" style="display:flex; flex-direction:column; justify-content:space-between;">
-        <div class="kpi-label">Gestión del Censo PH</div>
-        <button type="button" class="btn btn-active" style="margin-top:8px;" onclick="cargarCopropietariosDesdeDB()">
-          ↻ Sincronizar Copropietarios
-        </button>
-      </div>
-    </section>
-
-    <div class="workspace-grid">
-      <section class="card">
-        <div class="panel-header">
-          <div>
-            <div class="panel-title">Censo de Copropietarios y Residentes</div>
-            <div class="panel-subtitle">Selecciona un registro para ver su expediente y fotografía</div>
-          </div>
-        </div>
-
-        <div class="form-group">
-          <input id="buscadorCopropietarios" type="text"
-            placeholder="🔍 Buscar por nombre, cédula o torre/apartamento..."
-            oninput="renderCopropietarios()" />
-        </div>
-
-        <div class="filter-group" style="margin-bottom: 12px;">
-          <button type="button" onclick="filtrarCalidad('TODOS')" id="cal-TODOS" class="btn btn-active">Todos</button>
-          <button type="button" onclick="filtrarCalidad('PROPIETARIO')" id="cal-PROPIETARIO" class="btn">Propietarios</button>
-          <button type="button" onclick="filtrarCalidad('ARRENDATARIO')" id="cal-ARRENDATARIO" class="btn">Arrendatarios</button>
-          <button type="button" onclick="filtrarCalidad('RESIDENTE')" id="cal-RESIDENTE" class="btn">Residentes</button>
-        </div>
-
-        <div id="listaCopropietarios" class="ticket-list"></div>
-      </section>
-
-      <section class="card">
-        <div class="panel-header">
-          <div>
-            <div class="panel-title">Expediente Individual del Titular</div>
-            <div class="panel-subtitle">Control biométrico, datos personales y estado jurídico PH</div>
-          </div>
-          <span id="badgeEstadoCoprop" class="badge badge-neutral">Sin selección</span>
-        </div>
-
-        <div id="contenedorExpedienteCoprop">
-          <div style="padding: 48px 24px; text-align: center; color: var(--text-muted); font-size: 13px;">
-            Selecciona un copropietario o residente de la lista izquierda para desplegar su fotografía, datos de contacto, vehículos, biometría y estado de autorización Habeas Data.
-          </div>
-        </div>
-      </section>
-    </div>
-  </div>
-</main>
-</div>
-
-<div id="modalNuevo" class="modal-backdrop">
-<div class="modal-card">
-  <div class="panel-title" style="margin-bottom:6px;">Cargar Radicado Manual</div>
-  <div class="panel-subtitle" style="margin-bottom:16px;">Agrega un radicado específico a la vista temporal de esta sesión.</div>
-  <div class="form-group"><input id="nuevoRadicado" type="text" placeholder="Radicado (ej. ARCO-2026-991022)" /></div>
-  <div class="form-group"><input id="nuevoContacto" type="text" placeholder="Correo o WhatsApp del titular" /></div>
-  <div class="form-group">
-    <select id="nuevoTipo">
-      <option value="SUPRESION">SUPRESION / REVOCATORIA</option>
-      <option value="RECTIFICACION">RECTIFICACION / ACTUALIZACION</option>
-      <option value="RECLAMO">RECLAMO HABEAS DATA</option>
-    </select>
-  </div>
-  <div class="form-group"><textarea id="nuevoDesc" rows="2" placeholder="Resumen de la solicitud..."></textarea></div>
-  <div class="modal-actions">
-    <button type="button" class="btn" onclick="cerrarModalNuevoTicket()">Cancelar</button>
-    <button type="button" class="btn btn-active" onclick="agregarTicketManual()">Agregar a Bandeja</button>
-  </div>
-</div>
-</div>
-
-<script>
-let tickets = [];
-let ticketSeleccionado = null;
-let filtroActual = 'TODOS';
-
-let copropietarios = [];
-let copropietarioSeleccionado = null;
-let filtroCalidadActual = 'TODOS';
-
-const STORAGE_KEY_WEBHOOK = 'arco_hitl_webhook_url_v3';
-const DEFAULT_WEBHOOK_URL = '/api/arco/resolver-ticket';
-const ESTADOS_PENDIENTES = ['ABIERTO', 'EN_GESTION', 'PENDIENTE_APROBACION_LIDER', 'PENDIENTE', 'PENDIENTE_REVISION', 'EN_REVISION'];
-const ESTADOS_CERRADOS = ['RESUELTO', 'RECHAZADO', 'RECHAZADO_LEGAL', 'CERRADO'];
-
-const plantillas = {
-  supresion: 'Confirmamos que, en cumplimiento del artículo 15 de la Ley 1581 de 2012, hemos procedido con la supresión definitiva y revocatoria de autorización de sus datos personales en nuestras bases de datos de comunicaciones.',
-  rectificacion: 'Le informamos que su solicitud de rectificación y actualización de datos ha sido ejecutada exitosamente en los registros administrativos y de control de acceso de la copropiedad.',
-  excepcion_ph: 'De conformidad con la Ley 675 de 2001 y el artículo 10 de la Ley 1581 de 2012, no es procedente la supresión total de los datos básicos de identificación y coeficiente mientras persista su calidad de propietario/residente, por tratarse de un deber legal de la administración.'
-};
-
-function cambiarModulo(modulo) {
-  document.querySelectorAll('.nav-item').forEach(btn => btn.classList.remove('active'));
-  document.querySelectorAll('.view-section').forEach(sec => sec.classList.remove('active'));
-  document.getElementById(`nav-${modulo}`).classList.add('active');
-  document.getElementById(`view-${modulo}`).classList.add('active');
-  if (modulo === 'copropietarios' && copropietarios.length === 0) {
-    cargarCopropietariosDesdeDB();
-  }
-}
-
-function limpiarUrlWebhook(url) {
-  const limpia = String(url || '').replace(/["']/g, '').trim();
-  if (!limpia) return DEFAULT_WEBHOOK_URL;
-  return (limpia.startsWith('http') || limpia.startsWith('/')) ? limpia : DEFAULT_WEBHOOK_URL;
-}
-
-(function inicializarConfiguracion() {
-  const guardada = localStorage.getItem(STORAGE_KEY_WEBHOOK);
-  const urlFinal = limpiarUrlWebhook(guardada || document.getElementById('webhookUrl').value);
-  document.getElementById('webhookUrl').value = urlFinal;
-  localStorage.setItem(STORAGE_KEY_WEBHOOK, urlFinal);
-})();
-
-function guardarWebhookLocal(url) {
-  const limpia = limpiarUrlWebhook(url);
-  document.getElementById('webhookUrl').value = limpia;
-  localStorage.setItem(STORAGE_KEY_WEBHOOK, limpia);
-}
-
-function getBaseWebhookUrl() {
-  const resolverUrl = limpiarUrlWebhook(document.getElementById('webhookUrl').value);
-  if (resolverUrl.endsWith('/resolver-ticket')) {
-    return resolverUrl.replace(/\/resolver-ticket\/?$/, '');
-  }
-  return '/api/arco';
-}
-
-function normalizarEstado(estado) { return String(estado || '').trim().toUpperCase(); }
-function esPendiente(estado) { return ESTADOS_PENDIENTES.includes(normalizarEstado(estado)); }
-function esCerrado(estado) { return ESTADOS_CERRADOS.includes(normalizarEstado(estado)); }
-
-function avatarFallbackUrl(nombre) {
-  const seed = encodeURIComponent(nombre || 'ResidentePH');
-  return `https://api.dicebear.com/9.x/initials/svg?seed=${seed}&backgroundColor=09253b&textColor=ffffff`;
-}
-
-async function cargarCopropietariosDesdeDB() {
-  const contenedor = document.getElementById('listaCopropietarios');
-  contenedor.innerHTML = `<div style="padding:28px; text-align:center; color:#475569; font-size:13px;">Consultando censo en Cloudflare D1...</div>`;
-
-  try {
-    const res = await fetch(`${getBaseWebhookUrl()}/titulares`);
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    const data = await res.json();
-    copropietarios = Array.isArray(data?.titulares) ? data.titulares : [];
-    document.getElementById('navBadgeCoprop').textContent = copropietarios.length;
-    renderCopropietarios();
-  } catch (err) {
-    contenedor.innerHTML = `<div style="padding:24px; text-align:center; color:#be123c; font-size:12px;">Error cargando titulares (${err.message}). Verifica el endpoint <code>/api/arco/titulares</code>.</div>`;
-  }
-}
-
-function filtrarCalidad(calidad) {
-  filtroCalidadActual = calidad;
-  ['TODOS', 'PROPIETARIO', 'ARRENDATARIO', 'RESIDENTE'].forEach(c => {
-    const btn = document.getElementById(`cal-${c}`);
-    if (btn) btn.className = c === calidad ? 'btn btn-active' : 'btn';
-  });
-  renderCopropietarios();
-}
-
-function renderCopropietarios() {
-  const total = copropietarios.length;
-  const autorizados = copropietarios.filter(c => c.estado_autorizacion === 'VIGENTE').length;
-  const enMora = copropietarios.filter(c => c.tiene_cartera_mora).length;
-
-  document.getElementById('kpiTotalTitulares').textContent = total;
-  document.getElementById('kpiAutorizados').textContent = autorizados;
-  document.getElementById('kpiMora').textContent = enMora;
-
-  const query = (document.getElementById('buscadorCopropietarios').value || '').toLowerCase().trim();
-  const filtrados = copropietarios.filter(c => {
-    const matchCalidad = filtroCalidadActual === 'TODOS' || normalizarEstado(c.calidad) === filtroCalidadActual;
-    const matchTexto = !query ||
-      c.nombre_completo.toLowerCase().includes(query) ||
-      c.numero_documento.toLowerCase().includes(query) ||
-      c.unidad_inmobiliaria.toLowerCase().includes(query);
-    return matchCalidad && matchTexto;
-  });
-
-  const contenedor = document.getElementById('listaCopropietarios');
-  if (filtrados.length === 0) {
-    contenedor.innerHTML = `<div style="padding:28px; text-align:center; color:#64748b; font-size:13px;">No se encontraron copropietarios con ese filtro.</div>`;
-    return;
-  }
-
-  contenedor.innerHTML = filtrados.map(c => {
-    const foto = c.foto_url || avatarFallbackUrl(c.nombre_completo);
-    const isSelected = copropietarioSeleccionado && copropietarioSeleccionado.id === c.id;
-    return `
-      <div class="ticket-item ${isSelected ? 'selected' : ''}" onclick="seleccionarCopropietario('${c.id}')">
-        <div style="display:flex; align-items:center; gap:12px;">
-          <img class="avatar-thumb" src="${foto}" alt="${c.nombre_completo}"
-            onerror="this.src='${avatarFallbackUrl(c.nombre_completo)}'" />
-          <div>
-            <div class="ticket-meta">
-              <span class="radicado-code">${c.unidad_inmobiliaria}</span>
-              <span class="badge badge-neutral">${c.calidad}</span>
-              <span class="badge ${c.estado_dato === 'ACTIVO' ? 'badge-ok' : 'badge-danger'}">${c.estado_dato}</span>
-            </div>
-            <div class="ticket-desc"><strong>${c.nombre_completo}</strong></div>
-            <div class="ticket-contact">${c.tipo_documento} ${c.numero_documento} · Tel: ${c.telefono}</div>
-          </div>
-        </div>
-        <button type="button" class="btn btn-active">Ver ficha →</button>
-      </div>
-    `;
-  }).join('');
-}
-
-function seleccionarCopropietario(id) {
-  const c = copropietarios.find(x => x.id === id);
-  if (!c) return;
-  copropietarioSeleccionado = c;
-  renderCopropietarios();
-
-  const badge = document.getElementById('badgeEstadoCoprop');
-  badge.textContent = `${c.estado_dato} · Auth ${c.estado_autorizacion}`;
-  badge.className = c.estado_dato === 'ACTIVO' ? 'badge badge-ok' : 'badge badge-danger';
-
-  const extra = c.extra || {};
-  const foto = c.foto_url || avatarFallbackUrl(c.nombre_completo);
-  const saldoNum = Number(extra.saldo_adeudado ?? 0);
-  const saldoTexto = saldoNum > 0 ? `$ ${saldoNum.toLocaleString('es-CO')} COP` : '$ 0 COP (Al día)';
-
-  document.getElementById('contenedorExpedienteCoprop').innerHTML = `
-    <div class="profile-hero">
-      <img class="profile-photo-lg" src="${foto}" alt="Foto ${c.nombre_completo}"
-        onerror="this.src='${avatarFallbackUrl(c.nombre_completo)}'" />
-      <div class="profile-hero-info">
-        <div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:6px;">
-          <span class="badge badge-done">${c.copropiedad}</span>
-          <span class="badge badge-neutral">${c.calidad}</span>
-        </div>
-        <h2>${c.nombre_completo}</h2>
-        <div style="font-size:13px; color:var(--text-muted); font-family:monospace;">
-          ${c.tipo_documento}: <strong>${c.numero_documento}</strong> · Unidad: <strong>${c.unidad_inmobiliaria}</strong>
-        </div>
-      </div>
-    </div>
-
-    <div class="profile-grid-data">
-      <div class="data-field">
-        <div class="data-field-label">Teléfono / WhatsApp</div>
-        <div class="data-field-val">${c.telefono}</div>
-      </div>
-      <div class="data-field">
-        <div class="data-field-label">Correo Electrónico</div>
-        <div class="data-field-val">${c.correo}</div>
-      </div>
-      <div class="data-field">
-        <div class="data-field-label">Estado de Cartera (Ley 675)</div>
-        <div class="data-field-val" style="color:${c.tiene_cartera_mora ? 'var(--rose)' : 'var(--brand-green)'};">
-          ${c.tiene_cartera_mora ? 'EN MORA' : (extra.estado_cartera || 'AL DÍA')} · ${saldoTexto}
-        </div>
-      </div>
-      <div class="data-field">
-        <div class="data-field-label">Autorización Ley 1581</div>
-        <div class="data-field-val">${c.estado_autorizacion}</div>
-      </div>
-      <div class="data-field">
-        <div class="data-field-label">Placa Vehicular Registrada</div>
-        <div class="data-field-val">${extra.placa_vehiculo || 'Sin vehículo registrado'}</div>
-      </div>
-      <div class="data-field">
-        <div class="data-field-label">Biometría en Portería</div>
-        <div class="data-field-val">${extra.biometria_porteria ? 'Activa (SÍ)' : 'Suprimida / No registrada'}</div>
-      </div>
-    </div>
-      `;
-}
-
-function toggleCamposEdicion(valor) {
-  document.getElementById('camposEdicionTitular').style.display = valor === 'RECTIFICAR_DATOS' ? 'grid' : 'none';
-}
-
-function normalizarWhatsappCO(raw) {
-  const digitos = String(raw || '').replace(/\D/g, '');
-  if (!digitos) return '';
-  return digitos.length === 10 ? '57' + digitos : digitos;
-}
-
-async function cargarBandejaDesdeDB() {
-  const contenedor = document.getElementById('listaTickets');
-  contenedor.innerHTML = `<div style="padding:32px; text-align:center; color:#475569; font-size:13px;">Sincronizando tickets con Cloudflare D1...</div>`;
-
-  try {
-    const res = await fetch(`${getBaseWebhookUrl()}/pendientes`);
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    const data = await res.json();
-    const listaCruda = Array.isArray(data) ? data : (Array.isArray(data?.tickets) ? data.tickets : []);
-
-    tickets = listaCruda.map(row => ({
-      radicado: row.radicado,
-      tipo_solicitud: row.tipo_solicitud || 'ARCO',
-      canal_origen: row.canal_origen || 'EMAIL',
-      contacto_respuesta: row.contacto_respuesta || '',
-      descripcion: row.descripcion || 'Solicitud registrada en base de datos',
-      peticion_completa: row.peticion_completa || row.descripcion || 'Sin detalle adicional.',
-      datos_titular: row.datos_titular || null,
-      estado: normalizarEstado(row.estado),
-      horas_restantes: Number(row.horas_restantes ?? 0),
-      semaforo_sla: row.semaforo_sla || 'EN_TIEMPO'
-    }));
-
-    tickets.sort((a, b) => {
-      const pendA = esPendiente(a.estado) ? 0 : 1;
-      const pendB = esPendiente(b.estado) ? 0 : 1;
-      if (pendA !== pendB) return pendA - pendB;
-      return a.horas_restantes - b.horas_restantes;
-    });
-
-    renderTickets();
-  } catch (err) {
-    contenedor.innerHTML = `<div style="padding:24px; text-align:center; color:#be123c; font-size:12px;">No se pudo conectar con <code>/api/arco/pendientes</code> (${err.message}).</div>`;
-  }
-}
-
-function aplicarPlantilla(key) {
-  if (plantillas[key]) document.getElementById('inputRespuesta').value = plantillas[key];
-}
-
-function badgeSemaforo(semaforo, horas) {
-  if (semaforo === 'VENCIDO') return `<span class="badge badge-danger">VENCIDO (${horas}h)</span>`;
-  if (semaforo === 'CRITICO_48H') return `<span class="badge badge-warn">CRÍTICO · ${horas}h</span>`;
-  return `<span class="badge badge-ok">EN TIEMPO · ${horas}h</span>`;
-}
-
-function actualizarKPIs() {
-  const pendientes = tickets.filter(t => esPendiente(t.estado));
-  const criticos = pendientes.filter(t => t.semaforo_sla === 'CRITICO_48H' || t.semaforo_sla === 'VENCIDO');
-  const resueltos = tickets.filter(t => esCerrado(t.estado));
-
-  document.getElementById('kpiPendientes').textContent = pendientes.length;
-  document.getElementById('navBadgeTickets').textContent = pendientes.length;
-  document.getElementById('kpiCriticos').textContent = criticos.length;
-  document.getElementById('kpiResueltos').textContent = resueltos.length;
-}
-
-function renderTickets() {
-  actualizarKPIs();
-  const contenedor = document.getElementById('listaTickets');
-  const filtrados = tickets.filter(t => {
-    if (filtroActual === 'TODOS') return true;
-    if (filtroActual === 'PENDIENTE_REVISION') return esPendiente(t.estado);
-    return esCerrado(t.estado);
-  });
-
-  if (filtrados.length === 0) {
-    contenedor.innerHTML = `<div style="padding:32px; text-align:center; color:#64748b; font-size:13px;">No hay tickets en esta vista.</div>`;
-    return;
-  }
-
-  contenedor.innerHTML = filtrados.map(t => {
-    const cerrado = esCerrado(t.estado);
-    return `
-      <div class="ticket-item" onclick="seleccionarTicket('${t.radicado}')">
         <div>
-          <div class="ticket-meta">
-            <span class="radicado-code">${t.radicado}</span>
-            <span class="badge badge-neutral">${t.tipo_solicitud}</span>
-            <span class="badge badge-neutral">${t.canal_origen}</span>
-            ${cerrado ? `<span class="badge badge-done">${t.estado}</span>` : badgeSemaforo(t.semaforo_sla, t.horas_restantes)}
-          </div>
-          <div class="ticket-desc">${t.descripcion}</div>
-          <div class="ticket-contact">Titular: ${t.contacto_respuesta}</div>
+          <h1>Habeas<span>PH</span> · Consola Integral</h1>
+          <p>Datos protegidos, propiedad horizontal en orden · Ley 1581 de 2012 &amp; Ley 675</p>
         </div>
-        <button type="button" class="btn ${cerrado ? '' : 'btn-active'}">${cerrado ? 'Auditar' : 'Gestionar →'}</button>
       </div>
-    `;
-  }).join('');
-}
 
-function filtrarTickets(estado) {
-  filtroActual = estado;
-  ['TODOS', 'PENDIENTE_REVISION', 'RESUELTO'].forEach(id => {
-    const btn = document.getElementById(`btn-${id}`);
-    if (btn) btn.className = id === estado ? 'btn btn-active' : 'btn';
-  });
-  renderTickets();
-}
+      <div class="config-bar">
+        <div class="pill-input">
+          <span>Analista ID:</span>
+          <input id="analistaId" type="text" value="ANALISTA_KPO_01" style="width: 130px;" />
+        </div>
+        <div class="pill-input">
+          <div class="dot"></div>
+          <input id="webhookUrl" type="text"
+            value="/api/arco/resolver-ticket"
+            onchange="guardarWebhookLocal(this.value)"
+            style="width: 240px; color: #09253b;" />
+        </div>
+      </div>
+    </div>
+  </header>
 
-function parseExtra(d) {
-  if (!d) return {};
-  if (d.extra && typeof d.extra === 'object') return d.extra;
-  for (const val of Object.values(d)) {
-    if (val && typeof val === 'object' && !Array.isArray(val)) return val;
-    if (typeof val === 'string' && val.trim().startsWith('{')) {
-      try { return JSON.parse(val); } catch {}
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div>
+        <div class="nav-section-title">Módulos Operativos</div>
+        <nav class="nav-list">
+          <button type="button" id="nav-tickets" class="nav-item active" onclick="cambiarModulo('tickets')">
+            <span>⚖️ Despacho ARCO</span>
+            <span id="navBadgeTickets" class="nav-badge">0</span>
+          </button>
+          <button type="button" id="nav-cartera" class="nav-item" onclick="cambiarModulo('cartera')">
+            <span>💳 Cartera y Paz y Salvo</span>
+            <span id="navBadgeCartera" class="nav-badge">0</span>
+          </button>
+          <button type="button" id="nav-convivencia" class="nav-item" onclick="cambiarModulo('convivencia')">
+            <span>🏘️ PQR y Convivencia</span>
+            <span id="navBadgeConvivencia" class="nav-badge">0</span>
+          </button>
+          <button type="button" id="nav-copropietarios" class="nav-item" onclick="cambiarModulo('copropietarios')">
+            <span>🏢 Copropietarios</span>
+            <span id="navBadgeCoprop" class="nav-badge">0</span>
+          </button>
+        </nav>
+      </div>
+
+      <div class="sidebar-footer">
+        <div><strong>Cloudflare D1 Edge</strong></div>
+        <div>Ley 1581 &amp; Ley 675</div>
+      </div>
+    </aside>
+
+    <main class="main-content">
+
+      <div id="view-tickets" class="view-section active">
+        <section class="kpi-grid">
+          <div class="card kpi-card">
+            <div class="kpi-label">Pendientes HITL</div>
+            <div id="kpiPendientes" class="kpi-value">0</div>
+            <div class="kpi-sub">Requieren validación humana</div>
+          </div>
+          <div class="card kpi-card card-rose">
+            <div class="kpi-label">SLA Crítico / Vencido</div>
+            <div id="kpiCriticos" class="kpi-value">0</div>
+            <div class="kpi-sub">Menos de 48h para cierre legal</div>
+          </div>
+          <div class="card kpi-card card-emerald">
+            <div class="kpi-label">Resueltos en Sesión</div>
+            <div id="kpiResueltos" class="kpi-value">0</div>
+            <div class="kpi-sub">Auditados en auditoria_logs</div>
+          </div>
+          <div class="card kpi-card" style="display:flex; flex-direction:column; justify-content:space-between;">
+            <div class="kpi-label">Sincronización D1</div>
+            <div style="display:flex; gap:8px; margin-top:8px;">
+              <button type="button" class="btn btn-active" style="flex:1;" onclick="cargarBandejaDesdeDB()">↻ Actualizar</button>
+              <button type="button" class="btn" style="flex:1;" onclick="abrirModalNuevoTicket()">+ Manual</button>
+            </div>
+          </div>
+        </section>
+
+        <div class="workspace-grid">
+          <section class="card">
+            <div class="panel-header">
+              <div>
+                <div class="panel-title">Bandeja Operativa HITL</div>
+                <div class="panel-subtitle">Ordenados por vencimiento de término legal</div>
+              </div>
+              <div class="filter-group">
+                <button type="button" onclick="filtrarTickets('TODOS')" id="btn-TODOS" class="btn btn-active">Todos</button>
+                <button type="button" onclick="filtrarTickets('PENDIENTE_REVISION')" id="btn-PENDIENTE_REVISION" class="btn">Pendientes</button>
+                <button type="button" onclick="filtrarTickets('RESUELTO')" id="btn-RESUELTO" class="btn">Cerrados</button>
+              </div>
+            </div>
+            <div id="listaTickets" class="ticket-list"></div>
+          </section>
+
+          <section class="card">
+            <div class="panel-header">
+              <div>
+                <div class="panel-title">Despacho de Resolución HITL</div>
+                <div class="panel-subtitle">Actualiza tickets_arco, graba log y notifica al titular</div>
+              </div>
+              <span id="badgeEstadoSeleccionado" class="badge badge-neutral">Sin selección</span>
+            </div>
+
+            <div class="peticion-box">
+              <div class="peticion-header">
+                <span class="peticion-title">Petición Completa del Titular</span>
+                <span id="metaTitularSeleccionado" class="peticion-meta"></span>
+              </div>
+              <div id="textoPeticionCompleta" class="peticion-body">Selecciona un ticket de la bandeja izquierda para leer el requerimiento completo.</div>
+            </div>
+
+            <div class="ficha-box">
+              <div class="peticion-header">
+                <span class="ficha-title">Ficha de Datos en Base de Datos (Titular)</span>
+                <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                  <button type="button" class="btn btn-active" style="padding: 3px 9px; font-size: 11px;" onclick="insertarExtractoDatos()">+ Volcar datos</button>
+                  <button type="button" class="btn" style="padding: 3px 9px; font-size: 11px;" onclick="generarPazYSalvoPDFDesdePanel()">📄 Paz y Salvo PDF</button>
+                </div>
+              </div>
+              <div id="contenidoDatosTitular" class="ficha-body">Selecciona un ticket para inspeccionar los datos del titular.</div>
+            </div>
+
+            <form id="formResolucion" onsubmit="enviarResolucion(event)">
+              <div class="form-group">
+                <label>Radicado del Ticket *</label>
+                <input id="inputRadicado" class="mono-green" type="text" required placeholder="Ej: ARCO-2026-000101" />
+              </div>
+
+              <div class="form-row form-group">
+                <div>
+                  <label>Rol Ejecutor</label>
+                  <select id="selectActorTipo">
+                    <option value="ANALISTA">ANALISTA</option>
+                    <option value="LIDER">LIDER</option>
+                  </select>
+                </div>
+                <div>
+                  <label>Decisión Jurídica *</label>
+                  <select id="selectDecision">
+                    <option value="RESUELTO">RESUELTO (Procedente)</option>
+                    <option value="RECHAZADO">RECHAZADO (Ley 675)</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label>Plantilla Rápida (Opcional)</label>
+                <select onchange="aplicarPlantilla(this.value)">
+                  <option value="">-- Seleccionar respuesta base Ley 1581 / Ley 675 --</option>
+                  <option value="supresion">Supresión / Revocatoria Aprobada (Art. 15 Ley 1581)</option>
+                  <option value="rectificacion">Actualización / Rectificación Ejecutada en Portería</option>
+                  <option value="excepcion_ph">Improcedencia por Deber Legal Copropietario (Ley 675 de 2001)</option>
+                </select>
+              </div>
+
+              <div class="db-action-box">
+                <label style="color: var(--brand-navy); margin-bottom: 6px;">Acción sobre Base de Datos (titulares)</label>
+                <select id="selectAccionBD" onchange="toggleCamposEdicion(this.value)">
+                  <option value="NINGUNA">Solo responder (Consulta / Acceso / Rechazo Ley 675)</option>
+                  <option value="RECTIFICAR_DATOS">Editar / Rectificar datos del titular (Art. 15)</option>
+                  <option value="SUPRIMIR_SECUNDARIOS">Suprimir datos secundarios (Biometría / Difusión)</option>
+                  <option value="REVOCAR_AUTORIZACION">Revocar autorización de comunicaciones (Ley 675 conserva básicos)</option>
+                  <option value="SUPRIMIR_TITULAR">Eliminar / suprimir registro del titular (cuando proceda)</option>
+                </select>
+
+                <div id="camposEdicionTitular" style="display:none; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px;">
+                  <input id="editTelefono" type="text" placeholder="Nuevo teléfono (ej. 573158429011)" />
+                  <input id="editPlaca" type="text" placeholder="Nueva placa ej. XYZ-987" />
+                  <input id="editCorreo" type="text" placeholder="Nuevo correo (opcional)" style="grid-column: span 2;" />
+                </div>
+
+                <div class="db-action-footer">
+                  <span class="db-hint">Aplica en D1 y refresca la ficha antes del cierre</span>
+                  <button type="button" id="btnAplicarBD" class="btn btn-active" onclick="aplicarCambioEnBD()">Aplicar cambio en BD</button>
+                </div>
+              </div>
+
+              <div class="form-row form-group">
+                <div>
+                  <label>Canal de Notificación</label>
+                  <select id="selectCanalNotif">
+                    <option value="AUTO">AUTO (Canal de origen)</option>
+                    <option value="WHATSAPP">WHATSAPP</option>
+                    <option value="EMAIL">EMAIL</option>
+                  </select>
+                </div>
+                <div>
+                  <label>WhatsApp Destino (57...)</label>
+                  <input id="inputWhatsappDestino" type="text" placeholder="Ej: 573106999971" />
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label>Respuesta de Fondo al Titular *</label>
+                <textarea id="inputRespuesta" rows="4" required
+                  placeholder="Redacte la respuesta motivada que quedará registrada en auditoria_logs..."></textarea>
+              </div>
+
+              <button id="btnSubmit" type="submit" class="btn-primary">Firmar Cierre y Notificar Titular</button>
+            </form>
+
+            <div id="boxResultado" class="result-box"></div>
+          </section>
+        </div>
+      </div>
+
+      <div id="view-cartera" class="view-section">
+        <section class="kpi-grid">
+          <div class="card kpi-card">
+            <div class="kpi-label">Pendientes Cartera HITL</div>
+            <div id="kpiCarteraPendientes" class="kpi-value">0</div>
+            <div class="kpi-sub">Solicitudes por validar</div>
+          </div>
+          <div class="card kpi-card card-emerald">
+            <div class="kpi-label">Paz y Salvos Solicitados</div>
+            <div id="kpiCarteraPys" class="kpi-value">0</div>
+            <div class="kpi-sub">Sincroniza estado de mora</div>
+          </div>
+          <div class="card kpi-card card-rose">
+            <div class="kpi-label">Saldo Total en Revisión</div>
+            <div id="kpiCarteraSaldo" class="kpi-value">$0</div>
+            <div class="kpi-sub">Capital + Mora + Multas</div>
+          </div>
+          <div class="card kpi-card" style="display:flex; flex-direction:column; justify-content:space-between;">
+            <div class="kpi-label">Cartera D1</div>
+            <button type="button" class="btn btn-active" style="margin-top:8px;" onclick="cargarCarteraDesdeDB()">↻ Actualizar Cartera</button>
+          </div>
+        </section>
+
+        <div class="workspace-grid">
+          <section class="card">
+            <div class="panel-header">
+              <div>
+                <div class="panel-title">Cola de Cartera y Paz y Salvos</div>
+                <div class="panel-subtitle">Cruza tickets_cartera con cartera_unidades</div>
+              </div>
+            </div>
+            <div id="listaCartera" class="ticket-list"></div>
+          </section>
+
+          <section class="card">
+            <div class="panel-header">
+              <div>
+                <div class="panel-title">Despacho de Cartera HITL</div>
+                <div class="panel-subtitle">Aprueba certificados y sella hash SHA-256 en auditoria_logs</div>
+              </div>
+              <span id="badgeEstadoCartera" class="badge badge-neutral">Sin selección</span>
+            </div>
+
+            <div class="ficha-box">
+              <div class="peticion-header">
+                <span class="ficha-title">Liquidación Financiera (Zero-PII)</span>
+                <span id="metaCarteraSeleccionada" class="peticion-meta"></span>
+              </div>
+              <div id="detalleCarteraSeleccionada" class="ficha-body">Selecciona una solicitud de cartera en la bandeja izquierda.</div>
+            </div>
+
+            <form id="formCartera" onsubmit="resolverCarteraHITL(event)">
+              <div class="form-group">
+                <label>Radicado Cartera *</label>
+                <input id="carteraRadicado" class="mono-green" type="text" required readonly />
+              </div>
+
+              <div class="form-group">
+                <label>Decisión *</label>
+                <select id="carteraDecision">
+                  <option value="APROBADO">APROBADO (Emitir y Sellar)</option>
+                  <option value="RECHAZADO">RECHAZADO (Requiere soporte / Saldos pendientes)</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label>Texto Final / Certificado *</label>
+                <textarea id="carteraRespuesta" rows="5" required></textarea>
+              </div>
+
+              <button type="submit" id="btnResolverCartera" class="btn-primary">Aprobar, Sellar SHA-256 y Registrar</button>
+            </form>
+
+            <div id="boxResultadoCartera" class="result-box"></div>
+          </section>
+        </div>
+      </div>
+
+      <div id="view-convivencia" class="view-section">
+        <section class="kpi-grid">
+          <div class="card kpi-card">
+            <div class="kpi-label">Casos Convivencia</div>
+            <div id="kpiConvTotal" class="kpi-value">0</div>
+            <div class="kpi-sub">Ruido, mascotas, parqueadero y PQR</div>
+          </div>
+          <div class="card kpi-card card-rose">
+            <div class="kpi-label">Severidad Alta / Urgente</div>
+            <div id="kpiConvAlta" class="kpi-value">0</div>
+            <div class="kpi-sub">Atención prioritaria administración</div>
+          </div>
+          <div class="card kpi-card card-emerald">
+            <div class="kpi-label">Escalamiento Comité</div>
+            <div id="kpiConvComite" class="kpi-value">0</div>
+            <div class="kpi-sub">Ley 675 Art. 58</div>
+          </div>
+          <div class="card kpi-card" style="display:flex; flex-direction:column; justify-content:space-between;">
+            <div class="kpi-label">Convivencia D1</div>
+            <button type="button" class="btn btn-active" style="margin-top:8px;" onclick="cargarConvivenciaDesdeDB()">↻ Actualizar PQR</button>
+          </div>
+        </section>
+
+        <div class="workspace-grid">
+          <section class="card">
+            <div class="panel-header">
+              <div>
+                <div class="panel-title">Bandeja de PQR y Convivencia</div>
+                <div class="panel-subtitle">Denunciante protegido · Notificación anónima al infractor</div>
+              </div>
+            </div>
+            <div id="listaConvivencia" class="ticket-list"></div>
+          </section>
+
+          <section class="card">
+            <div class="panel-header">
+              <div>
+                <div class="panel-title">Gestión de Convivencia (Ley 675)</div>
+                <div class="panel-subtitle">Revisa borrador neutral y decide notificación o comité</div>
+              </div>
+              <span id="badgeEstadoConv" class="badge badge-neutral">Sin selección</span>
+            </div>
+
+            <div class="peticion-box">
+              <div class="peticion-header">
+                <span class="peticion-title">Hechos Reportados y Artículo RPH</span>
+                <span id="metaConvSeleccionada" class="peticion-meta"></span>
+              </div>
+              <div id="detalleConvSeleccionada" class="peticion-body">Selecciona un caso de convivencia para revisar los hechos.</div>
+            </div>
+
+            <form id="formConvivencia" onsubmit="resolverConvivenciaHITL(event)">
+              <div class="form-group">
+                <label>Radicado PQR / Convivencia *</label>
+                <input id="convRadicado" class="mono-green" type="text" required readonly />
+              </div>
+
+              <div class="form-group">
+                <label>Estado de Gestión *</label>
+                <select id="convEstado">
+                  <option value="NOTIFICADO">NOTIFICADO (Enviar aviso neutral sin revelar denunciante)</option>
+                  <option value="ESCALADO_COMITE">ESCALADO_COMITE (Remitir a Comité de Convivencia)</option>
+                  <option value="CERRADO">CERRADO (Archivar / Conciliado)</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label>Borrador de Notificación Anónima a la Unidad Reportada *</label>
+                <textarea id="convNotificacion" rows="5" required></textarea>
+              </div>
+
+              <button type="submit" id="btnResolverConv" class="btn-primary">Registrar Gestión de Convivencia</button>
+            </form>
+
+            <div id="boxResultadoConv" class="result-box"></div>
+          </section>
+        </div>
+      </div>
+
+      <div id="view-copropietarios" class="view-section">
+        <section class="kpi-grid">
+          <div class="card kpi-card">
+            <div class="kpi-label">Total Titulares Registrados</div>
+            <div id="kpiTotalTitulares" class="kpi-value">0</div>
+            <div class="kpi-sub">Base de datos de la copropiedad</div>
+          </div>
+          <div class="card kpi-card card-emerald">
+            <div class="kpi-label">Autorización Vigente</div>
+            <div id="kpiAutorizados" class="kpi-value">0</div>
+            <div class="kpi-sub">Cumplimiento Ley 1581 de 2012</div>
+          </div>
+          <div class="card kpi-card card-rose">
+            <div class="kpi-label">Con Cartera en Mora</div>
+            <div id="kpiMora" class="kpi-value">0</div>
+            <div class="kpi-sub">Sujetos a deber legal Ley 675</div>
+          </div>
+          <div class="card kpi-card" style="display:flex; flex-direction:column; justify-content:space-between;">
+            <div class="kpi-label">Gestión del Censo PH</div>
+            <button type="button" class="btn btn-active" style="margin-top:8px;" onclick="cargarCopropietariosDesdeDB()">↻ Sincronizar Copropietarios</button>
+          </div>
+        </section>
+
+        <div class="workspace-grid">
+          <section class="card">
+            <div class="panel-header">
+              <div>
+                <div class="panel-title">Censo de Copropietarios y Residentes</div>
+                <div class="panel-subtitle">Selecciona un registro para ver su expediente y fotografía</div>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <input id="buscadorCopropietarios" type="text"
+                placeholder="🔍 Buscar por nombre, cédula o torre/apartamento..."
+                oninput="renderCopropietarios()" />
+            </div>
+
+            <div class="filter-group" style="margin-bottom: 12px;">
+              <button type="button" onclick="filtrarCalidad('TODOS')" id="cal-TODOS" class="btn btn-active">Todos</button>
+              <button type="button" onclick="filtrarCalidad('PROPIETARIO')" id="cal-PROPIETARIO" class="btn">Propietarios</button>
+              <button type="button" onclick="filtrarCalidad('ARRENDATARIO')" id="cal-ARRENDATARIO" class="btn">Arrendatarios</button>
+              <button type="button" onclick="filtrarCalidad('RESIDENTE')" id="cal-RESIDENTE" class="btn">Residentes</button>
+            </div>
+
+            <div id="listaCopropietarios" class="ticket-list"></div>
+          </section>
+
+          <section class="card">
+            <div class="panel-header">
+              <div>
+                <div class="panel-title">Expediente Individual del Titular</div>
+                <div class="panel-subtitle">Control biométrico, datos personales y estado jurídico PH</div>
+              </div>
+              <span id="badgeEstadoCoprop" class="badge badge-neutral">Sin selección</span>
+            </div>
+
+            <div id="contenedorExpedienteCoprop">
+              <div style="padding: 48px 24px; text-align: center; color: var(--text-muted); font-size: 13px;">
+                Selecciona un copropietario o residente de la lista izquierda para desplegar su fotografía, datos de contacto, vehículos, biometría y estado de autorización Habeas Data.
+              </div>
+            </div>
+          </section>
+        </div>
+      </div>
+
+    </main>
+  </div>
+
+  <div id="modalNuevo" class="modal-backdrop">
+    <div class="modal-card">
+      <div class="panel-title" style="margin-bottom:6px;">Cargar Radicado Manual</div>
+      <div class="panel-subtitle" style="margin-bottom:16px;">Agrega un radicado específico a la vista temporal de esta sesión.</div>
+      <div class="form-group"><input id="nuevoRadicado" type="text" placeholder="Radicado (ej. ARCO-2026-991022)" /></div>
+      <div class="form-group"><input id="nuevoContacto" type="text" placeholder="Correo o WhatsApp del titular" /></div>
+      <div class="form-group">
+        <select id="nuevoTipo">
+          <option value="SUPRESION">SUPRESION / REVOCATORIA</option>
+          <option value="RECTIFICACION">RECTIFICACION / ACTUALIZACION</option>
+          <option value="RECLAMO">RECLAMO HABEAS DATA</option>
+        </select>
+      </div>
+      <div class="form-group"><textarea id="nuevoDesc" rows="2" placeholder="Resumen de la solicitud..."></textarea></div>
+      <div class="modal-actions">
+        <button type="button" class="btn" onclick="cerrarModalNuevoTicket()">Cancelar</button>
+        <button type="button" class="btn btn-active" onclick="agregarTicketManual()">Agregar a Bandeja</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let tickets = [];
+    let ticketSeleccionado = null;
+    let filtroActual = 'TODOS';
+
+    let carteraTickets = [];
+    let carteraSeleccionada = null;
+
+    let convivenciaTickets = [];
+    let convivenciaSeleccionada = null;
+
+    let copropietarios = [];
+    let copropietarioSeleccionado = null;
+    let filtroCalidadActual = 'TODOS';
+
+    const STORAGE_KEY_WEBHOOK = 'arco_hitl_webhook_url_v3';
+    const DEFAULT_WEBHOOK_URL = '/api/arco/resolver-ticket';
+    const ESTADOS_PENDIENTES = ['ABIERTO', 'EN_GESTION', 'PENDIENTE_APROBACION_LIDER', 'PENDIENTE', 'PENDIENTE_REVISION', 'EN_REVISION'];
+    const ESTADOS_CERRADOS = ['RESUELTO', 'RECHAZADO', 'RECHAZADO_LEGAL', 'CERRADO', 'APROBADO', 'NOTIFICADO', 'ESCALADO_COMITE'];
+
+    const plantillas = {
+      supresion: 'Confirmamos que, en cumplimiento del artículo 15 de la Ley 1581 de 2012, hemos procedido con la supresión definitiva y revocatoria de autorización de sus datos personales en nuestras bases de datos de comunicaciones.',
+      rectificacion: 'Le informamos que su solicitud de rectificación y actualización de datos ha sido ejecutada exitosamente en los registros administrativos y de control de acceso de la copropiedad.',
+      excepcion_ph: 'De conformidad con la Ley 675 de 2001 y el artículo 10 de la Ley 1581 de 2012, no es procedente la supresión total de los datos básicos de identificación y coeficiente mientras persista su calidad de propietario/residente, por tratarse de un deber legal de la administración.'
+    };
+
+    const fmtCOP = (val) => new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP', maximumFractionDigits: 0 }).format(Number(val || 0));
+
+    function cambiarModulo(modulo) {
+      document.querySelectorAll('.nav-item').forEach(btn => btn.classList.remove('active'));
+      document.querySelectorAll('.view-section').forEach(sec => sec.classList.remove('active'));
+
+      document.getElementById(`nav-${modulo}`).classList.add('active');
+      document.getElementById(`view-${modulo}`).classList.add('active');
+
+      if (modulo === 'cartera') cargarCarteraDesdeDB();
+      if (modulo === 'convivencia') cargarConvivenciaDesdeDB();
+      if (modulo === 'copropietarios') {
+        if (copropietarios.length === 0) cargarCopropietariosDesdeDB();
+        else if (!copropietarioSeleccionado) seleccionarCopropietario(copropietarios[0].id);
+      }
     }
-  }
-  return {};
-}
 
-function obtenerCamposTitular(d, fallbackCorreo) {
-  const extra = parseExtra(d);
-  const saldoNum = Number(extra.saldo_adeudado ?? d.saldo_adeudado ?? 0);
-  return {
-    nombre: d.nombre_completo || 'N/D',
-    tipoDoc: d.tipo_documento || 'CC',
-    numDoc: d.numero_documento || 'N/D',
-    unidad: d.unidad_inmobiliaria || 'N/D',
-    calidad: d.calidad || 'N/D',
-    correoPrincipal: d.correo_respuesta || fallbackCorreo || 'N/D',
-    correoNotif: d.correo_respuesta || fallbackCorreo || 'N/D',
-    telefono: d.telefono || extra.telefono || 'N/D',
-    placa: extra.placa_vehiculo || 'Ninguna',
-    biometria: extra.biometria_porteria ? 'Activo (SÍ)' : 'No registrado (NO)',
-    cartera: extra.estado_cartera || 'N/D',
-    saldo: saldoNum > 0 ? `$ ${saldoNum.toLocaleString('es-CO')} COP` : '$ 0 COP (Sin deuda)',
-    conceptoDeuda: extra.concepto_deuda || 'Sin obligaciones pendientes',
-    estado: d.estado || 'ACTIVO',
-    fechaRegistro: d.fecha_registro || 'N/D'
-  };
-}
+    function limpiarUrlWebhook(url) {
+      const limpia = String(url || '').replace(/["']/g, '').trim();
+      if (!limpia) return DEFAULT_WEBHOOK_URL;
+      return (limpia.startsWith('http') || limpia.startsWith('/')) ? limpia : DEFAULT_WEBHOOK_URL;
+    }
 
-function renderFichaTitular(t) {
-  const visorDatos = document.getElementById('contenidoDatosTitular');
-  if (!t || !t.datos_titular) {
-    visorDatos.textContent = t
-      ? 'El registro del titular fue eliminado o no tiene atributos adicionales.'
-      : 'Selecciona un ticket para inspeccionar los datos del titular.';
-    return;
-  }
-  const info = obtenerCamposTitular(t.datos_titular, t.contacto_respuesta);
-  visorDatos.textContent =
-    `• Titular: ${info.nombre} (${info.tipoDoc} ${info.numDoc})\n` +
-    `• Inmueble / Calidad: ${info.unidad} · ${info.calidad}\n` +
-    `• Contacto: ${info.correoPrincipal} | Tel: ${info.telefono}\n` +
-    `• Operativo: Placa ${info.placa} | Biometría: ${info.biometria}\n` +
-    `• Cartera: ${info.cartera} | Saldo Adeudado: ${info.saldo}\n` +
-    `• Estado: ${info.estado}`;
-}
+    (function inicializarConfiguracion() {
+      const guardada = localStorage.getItem(STORAGE_KEY_WEBHOOK);
+      const urlFinal = limpiarUrlWebhook(guardada || document.getElementById('webhookUrl').value);
+      document.getElementById('webhookUrl').value = urlFinal;
+      localStorage.setItem(STORAGE_KEY_WEBHOOK, urlFinal);
+    })();
 
-function generarPazYSalvoPDFDesdePanel() {
-  if (!ticketSeleccionado || !ticketSeleccionado.datos_titular) {
-    alert('Selecciona primero un ticket con datos de titular en la bandeja izquierda.');
-    return;
-  }
-  const d = ticketSeleccionado.datos_titular;
-  const extra = parseExtra(d);
-  const info = obtenerCamposTitular(d, ticketSeleccionado.contacto_respuesta);
-  const saldoNum = Number(extra.saldo_adeudado ?? d.saldo_adeudado ?? 0);
-  const estadoCartera = String(extra.estado_cartera || 'AL_DIA').toUpperCase();
+    function guardarWebhookLocal(url) {
+      const limpia = limpiarUrlWebhook(url);
+      document.getElementById('webhookUrl').value = limpia;
+      localStorage.setItem(STORAGE_KEY_WEBHOOK, limpia);
+    }
 
-  if (saldoNum > 0 || estadoCartera.includes('MORA')) {
-    alert(`No es posible emitir Paz y Salvo para ${info.nombre}. Estado: ${estadoCartera} | Saldo: ${info.saldo}`);
-    return;
-  }
+    function getBaseWebhookUrl() {
+      const resolverUrl = limpiarUrlWebhook(document.getElementById('webhookUrl').value);
+      if (resolverUrl.endsWith('/resolver-ticket')) {
+        return resolverUrl.replace(/\/resolver-ticket\/?$/, '');
+      }
+      return '/api/arco';
+    }
 
-  const codigoVerificacion = `PYS-${new Date().getFullYear()}-${Math.floor(100000 + Math.random() * 900000)}`;
-  const fechaEmision = new Date().toLocaleDateString('es-CO', { year: 'numeric', month: 'long', day: 'numeric' });
-  const htmlCertificado = `
-    <div style="font-family: Arial, sans-serif; padding: 36px; color: #09253b;">
-      <h2 style="border-bottom:3px solid #09253b; padding-bottom:10px;">Habeas<span style="color:#0d8a6a;">PH</span> · PAZ Y SALVO (${codigoVerificacion})</h2>
-      <p style="margin:16px 0;">Certifica que <strong>${info.nombre}</strong> (${info.tipoDoc} ${info.numDoc}), unidad <strong>${info.unidad}</strong>, se encuentra <strong>${estadoCartera}</strong> (${info.saldo}) a fecha ${fechaEmision}.</p>
-    </div>`;
-  const wrapper = document.createElement('div');
-  wrapper.innerHTML = htmlCertificado;
-  if (typeof html2pdf === 'function') {
-    html2pdf().set({ margin: 10, filename: `Paz_y_Salvo_${info.numDoc}.pdf` }).from(wrapper).save();
-  }
-}
+    function normalizarEstado(estado) { return String(estado || '').trim().toUpperCase(); }
+    function esPendiente(estado) { return ESTADOS_PENDIENTES.includes(normalizarEstado(estado)); }
+    function esCerrado(estado) { return ESTADOS_CERRADOS.includes(normalizarEstado(estado)); }
 
-function seleccionarTicket(radicado) {
-  const t = tickets.find(x => x.radicado === radicado);
-  if (!t) return;
-  ticketSeleccionado = t;
-  document.getElementById('inputRadicado').value = t.radicado;
-  document.getElementById('textoPeticionCompleta').textContent = t.peticion_completa;
-  document.getElementById('metaTitularSeleccionado').textContent = `${t.tipo_solicitud} · ${t.contacto_respuesta}`;
-  const infoTitular = t.datos_titular ? obtenerCamposTitular(t.datos_titular, t.contacto_respuesta) : null;
-  document.getElementById('inputWhatsappDestino').value = infoTitular?.telefono !== 'N/D' ? normalizarWhatsappCO(infoTitular.telefono) : '';
-  renderFichaTitular(t);
-  const badge = document.getElementById('badgeEstadoSeleccionado');
-  badge.textContent = t.estado;
-  badge.className = esPendiente(t.estado) ? 'badge badge-warn' : 'badge badge-done';
-}
+    function avatarFallbackUrl(nombre) {
+      const seed = encodeURIComponent(nombre || 'ResidentePH');
+      return `https://api.dicebear.com/9.x/initials/svg?seed=${seed}&backgroundColor=09253b&textColor=ffffff`;
+    }
 
-function insertarExtractoDatos() {
-  if (!ticketSeleccionado || !ticketSeleccionado.datos_titular) {
-    alert('Selecciona primero un ticket con datos de titular asociados.');
-    return;
-  }
-  const info = obtenerCamposTitular(ticketSeleccionado.datos_titular, ticketSeleccionado.contacto_respuesta);
-  document.getElementById('inputRespuesta').value =
-    `Cordial saludo,\n\nEn atención a su solicitud (Art. 14 Ley 1581 de 2012), informamos sus datos registrados:\n` +
-    `- Titular: ${info.nombre} (${info.tipoDoc} ${info.numDoc})\n- Unidad: ${info.unidad} (${info.calidad})\n` +
-    `- Contacto: ${info.correoPrincipal} / ${info.telefono}\n- Placa: ${info.placa} | Biometría: ${info.biometria}\n` +
-    `- Cartera: ${info.cartera} (${info.saldo})\n\nAtentamente,\nAdministración Propiedad Horizontal`;
-}
+    async function cargarCarteraDesdeDB() {
+      const contenedor = document.getElementById('listaCartera');
+      contenedor.innerHTML = `<div style="padding:24px; text-align:center; color:#475569; font-size:13px;">Consultando cartera en D1...</div>`;
+      try {
+        const res = await fetch('/api/cartera/tickets');
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        carteraTickets = Array.isArray(data?.tickets) ? data.tickets : [];
 
-async function aplicarCambioEnBD() {
-  const btnBD = document.getElementById('btnAplicarBD');
-  const box = document.getElementById('boxResultado');
-  const radicado = document.getElementById('inputRadicado').value.trim();
-  const accionBD = document.getElementById('selectAccionBD').value;
-  if (!radicado || accionBD === 'NINGUNA') {
-    alert('Selecciona un radicado y una acción válida sobre titulares.');
-    return;
-  }
-  const webhookUrl = limpiarUrlWebhook(document.getElementById('webhookUrl').value);
-  const telNormalizado = normalizarWhatsappCO(document.getElementById('editTelefono').value.trim());
+        const pend = carteraTickets.filter(t => normalizarEstado(t.estado) === 'PENDIENTE').length;
+        const pys = carteraTickets.filter(t => t.tipo_solicitud === 'PAZ_Y_SALVO').length;
+        const deuda = carteraTickets.reduce((acc, t) => acc + Number(t.saldo_capital || 0) + Number(t.intereses_mora || 0) + Number(t.multas_pendientes || 0), 0);
 
-  btnBD.disabled = true;
-  btnBD.textContent = 'Aplicando...';
-  try {
-    const res = await fetch(webhookUrl, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        modo_operacion: 'APLICAR_BD_TITULAR',
+        document.getElementById('kpiCarteraPendientes').textContent = pend;
+        document.getElementById('navBadgeCartera').textContent = pend;
+        document.getElementById('kpiCarteraPys').textContent = pys;
+        document.getElementById('kpiCarteraSaldo').textContent = fmtCOP(deuda);
+
+        if (!carteraTickets.length) {
+          contenedor.innerHTML = `<div style="padding:24px; text-align:center; color:#64748b; font-size:13px;">No hay tickets en <code>tickets_cartera</code>.</div>`;
+          return;
+        }
+
+        contenedor.innerHTML = carteraTickets.map(t => {
+          const total = Number(t.saldo_capital || 0) + Number(t.intereses_mora || 0) + Number(t.multas_pendientes || 0);
+          return `
+            <div class="ticket-item ${carteraSeleccionada?.radicado === t.radicado ? 'selected' : ''}" onclick="seleccionarCartera('${t.radicado}')">
+              <div>
+                <div class="ticket-meta">
+                  <span class="radicado-code">${t.radicado}</span>
+                  <span class="badge badge-neutral">${t.tipo_solicitud}</span>
+                  <span class="badge ${total > 0 ? 'badge-danger' : 'badge-ok'}">${t.estado_cartera || 'AL_DIA'}</span>
+                  <span class="badge ${normalizarEstado(t.estado) === 'PENDIENTE' ? 'badge-warn' : 'badge-done'}">${t.estado}</span>
+                </div>
+                <div class="ticket-desc"><strong>${t.unidad_inmobiliaria}</strong> · ${t.resumen_anonimizado}</div>
+                <div class="ticket-contact">Saldo exigible: ${fmtCOP(total)}</div>
+              </div>
+              <button type="button" class="btn btn-active">Revisar →</button>
+            </div>
+          `;
+        }).join('');
+
+        if (!carteraSeleccionada && carteraTickets[0]) {
+          seleccionarCartera(carteraTickets[0].radicado);
+        }
+      } catch (err) {
+        contenedor.innerHTML = `<div style="padding:24px; text-align:center; color:#be123c; font-size:12px;">Error cargando cartera (${err.message}).</div>`;
+      }
+    }
+
+    function seleccionarCartera(radicado) {
+      const t = carteraTickets.find(x => x.radicado === radicado);
+      if (!t) return;
+      carteraSeleccionada = t;
+      document.getElementById('carteraRadicado').value = t.radicado;
+      document.getElementById('carteraRespuesta').value = t.respuesta_final || t.borrador_respuesta || '';
+      document.getElementById('metaCarteraSeleccionada').textContent = `${t.unidad_inmobiliaria} · ${t.tipo_solicitud}`;
+      const total = Number(t.saldo_capital || 0) + Number(t.intereses_mora || 0) + Number(t.multas_pendientes || 0);
+      document.getElementById('detalleCarteraSeleccionada').textContent =
+        `• Unidad: ${t.unidad_inmobiliaria} | Estado: ${t.estado_cartera || 'AL_DIA'}\n` +
+        `• Capital: ${fmtCOP(t.saldo_capital)} | Mora: ${fmtCOP(t.intereses_mora)} | Multas: ${fmtCOP(t.multas_pendientes)}\n` +
+        `• Total Exigible: ${fmtCOP(total)}`;
+      const badge = document.getElementById('badgeEstadoCartera');
+      badge.textContent = t.estado;
+      badge.className = normalizarEstado(t.estado) === 'PENDIENTE' ? 'badge badge-warn' : 'badge badge-done';
+    }
+
+    async function resolverCarteraHITL(e) {
+      e.preventDefault();
+      const box = document.getElementById('boxResultadoCartera');
+      const radicado = document.getElementById('carteraRadicado').value.trim();
+      const decision = document.getElementById('carteraDecision').value;
+      const respuesta_final = document.getElementById('carteraRespuesta').value.trim();
+      const analista_id = document.getElementById('analistaId').value.trim();
+
+      try {
+        const res = await fetch('/api/cartera/resolver', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ radicado, decision, respuesta_final, analista_id })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data?.message || `HTTP ${res.status}`);
+        box.style.display = 'block';
+        box.style.background = '#f4fbf8';
+        box.style.border = '1px solid #0d8a6a';
+        box.style.color = '#096c53';
+        box.textContent = `✅ Resuelto y sellado:\n${JSON.stringify(data, null, 2)}`;
+        carteraSeleccionada = null;
+        await cargarCarteraDesdeDB();
+        seleccionarCartera(radicado);
+      } catch (err) {
+        box.style.display = 'block';
+        box.style.background = '#fffafa';
+        box.style.border = '1px solid #be123c';
+        box.style.color = '#be123c';
+        box.textContent = `❌ Error: ${err.message}`;
+      }
+    }
+
+    async function cargarConvivenciaDesdeDB() {
+      const contenedor = document.getElementById('listaConvivencia');
+      contenedor.innerHTML = `<div style="padding:24px; text-align:center; color:#475569; font-size:13px;">Consultando PQR y convivencia en D1...</div>`;
+      try {
+        const res = await fetch('/api/convivencia/tickets');
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        convivenciaTickets = Array.isArray(data?.tickets) ? data.tickets : [];
+
+        const pend = convivenciaTickets.filter(t => normalizarEstado(t.estado) === 'PENDIENTE').length;
+        const alta = convivenciaTickets.filter(t => ['ALTA', 'URGENTE'].includes(normalizarEstado(t.severidad))).length;
+        const comite = convivenciaTickets.filter(t => normalizarEstado(t.estado) === 'ESCALADO_COMITE').length;
+
+        document.getElementById('kpiConvTotal').textContent = convivenciaTickets.length;
+        document.getElementById('navBadgeConvivencia').textContent = pend;
+        document.getElementById('kpiConvAlta').textContent = alta;
+        document.getElementById('kpiConvComite').textContent = comite;
+
+        if (!convivenciaTickets.length) {
+          contenedor.innerHTML = `<div style="padding:24px; text-align:center; color:#64748b; font-size:13px;">No hay registros en <code>tickets_convivencia</code>.</div>`;
+          return;
+        }
+
+        contenedor.innerHTML = convivenciaTickets.map(t => `
+          <div class="ticket-item ${convivenciaSeleccionada?.radicado === t.radicado ? 'selected' : ''}" onclick="seleccionarConvivencia('${t.radicado}')">
+            <div>
+              <div class="ticket-meta">
+                <span class="radicado-code">${t.radicado}</span>
+                <span class="badge badge-neutral">${t.categoria}</span>
+                <span class="badge ${['ALTA', 'URGENTE'].includes(normalizarEstado(t.severidad)) ? 'badge-danger' : 'badge-warn'}">${t.severidad}</span>
+                <span class="badge badge-done">${t.estado}</span>
+              </div>
+              <div class="ticket-desc">${t.descripcion_hechos}</div>
+              <div class="ticket-contact">Unidad reportada: ${t.unidad_reportada || 'Zona común'}</div>
+            </div>
+            <button type="button" class="btn btn-active">Gestionar →</button>
+          </div>
+        `).join('');
+
+        if (!convivenciaSeleccionada && convivenciaTickets[0]) {
+          seleccionarConvivencia(convivenciaTickets[0].radicado);
+        }
+      } catch (err) {
+        contenedor.innerHTML = `<div style="padding:24px; text-align:center; color:#64748b; font-size:12px;">Error cargando PQR y convivencia (${err.message}).</div>`;
+      }
+    }
+
+    function seleccionarConvivencia(radicado) {
+      const t = convivenciaTickets.find(x => x.radicado === radicado);
+      if (!t) return;
+      convivenciaSeleccionada = t;
+      document.getElementById('convRadicado').value = t.radicado;
+      document.getElementById('convNotificacion').value = t.borrador_notificacion_infractor || '';
+      document.getElementById('metaConvSeleccionada').textContent = `${t.categoria} · ${t.articulo_rph_citado || 'RPH'}`;
+      document.getElementById('detalleConvSeleccionada').textContent = `${t.descripcion_hechos}\n\nNorma / RPH: ${t.articulo_rph_citado || 'No especificado'}`;
+      const badge = document.getElementById('badgeEstadoConv');
+      badge.textContent = t.estado;
+      badge.className = normalizarEstado(t.estado) === 'PENDIENTE' ? 'badge badge-warn' : 'badge badge-done';
+    }
+
+    async function resolverConvivenciaHITL(e) {
+      e.preventDefault();
+      const box = document.getElementById('boxResultadoConv');
+      const radicado = document.getElementById('convRadicado').value.trim();
+      const estado = document.getElementById('convEstado').value;
+      const borrador_notificacion_infractor = document.getElementById('convNotificacion').value.trim();
+      const analista_id = document.getElementById('analistaId').value.trim();
+
+      try {
+        const res = await fetch('/api/convivencia/resolver', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ radicado, estado, borrador_notificacion_infractor, analista_id })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data?.message || `HTTP ${res.status}`);
+        box.style.display = 'block';
+        box.style.background = '#f4fbf8';
+        box.style.border = '1px solid #0d8a6a';
+        box.style.color = '#096c53';
+        box.textContent = `✅ Actualizado:\n${JSON.stringify(data, null, 2)}`;
+        convivenciaSeleccionada = null;
+        await cargarConvivenciaDesdeDB();
+        seleccionarConvivencia(radicado);
+      } catch (err) {
+        box.style.display = 'block';
+        box.style.background = '#fffafa';
+        box.style.border = '1px solid #be123c';
+        box.style.color = '#be123c';
+        box.textContent = `❌ Error: ${err.message}`;
+      }
+    }
+
+    async function cargarCopropietariosDesdeDB() {
+      const contenedor = document.getElementById('listaCopropietarios');
+      contenedor.innerHTML = `<div style="padding:28px; text-align:center; color:#475569; font-size:13px;">Consultando censo en Cloudflare D1...</div>`;
+      try {
+        const res = await fetch(`${getBaseWebhookUrl()}/titulares`);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        copropietarios = Array.isArray(data?.titulares) ? data.titulares : [];
+        document.getElementById('navBadgeCoprop').textContent = copropietarios.length;
+        renderCopropietarios();
+        if (copropietarios.length > 0 && !copropietarioSeleccionado) {
+          seleccionarCopropietario(copropietarios[0].id);
+        }
+      } catch (err) {
+        contenedor.innerHTML = `<div style="padding:24px; text-align:center; color:#be123c; font-size:12px;">Error cargando titulares (${err.message}).</div>`;
+      }
+    }
+
+    function filtrarCalidad(calidad) {
+      filtroCalidadActual = calidad;
+      ['TODOS', 'PROPIETARIO', 'ARRENDATARIO', 'RESIDENTE'].forEach(c => {
+        const btn = document.getElementById(`cal-${c}`);
+        if (btn) btn.className = c === calidad ? 'btn btn-active' : 'btn';
+      });
+      renderCopropietarios();
+    }
+
+    function renderCopropietarios() {
+      const total = copropietarios.length;
+      const autorizados = copropietarios.filter(c => c.estado_autorizacion === 'VIGENTE').length;
+      const enMora = copropietarios.filter(c => c.tiene_cartera_mora).length;
+
+      document.getElementById('kpiTotalTitulares').textContent = total;
+      document.getElementById('kpiAutorizados').textContent = autorizados;
+      document.getElementById('kpiMora').textContent = enMora;
+
+      const query = (document.getElementById('buscadorCopropietarios').value || '').toLowerCase().trim();
+      const filtrados = copropietarios.filter(c => {
+        const matchCalidad = filtroCalidadActual === 'TODOS' || normalizarEstado(c.calidad) === filtroCalidadActual;
+        const matchTexto = !query ||
+          c.nombre_completo.toLowerCase().includes(query) ||
+          c.numero_documento.toLowerCase().includes(query) ||
+          c.unidad_inmobiliaria.toLowerCase().includes(query);
+        return matchCalidad && matchTexto;
+      });
+
+      const contenedor = document.getElementById('listaCopropietarios');
+      if (filtrados.length === 0) {
+        contenedor.innerHTML = `<div style="padding:28px; text-align:center; color:#64748b; font-size:13px;">No se encontraron copropietarios con ese filtro.</div>`;
+        return;
+      }
+
+      contenedor.innerHTML = filtrados.map(c => {
+        const foto = c.foto_url || avatarFallbackUrl(c.nombre_completo);
+        const isSelected = copropietarioSeleccionado && copropietarioSeleccionado.id === c.id;
+        return `
+          <div class="ticket-item ${isSelected ? 'selected' : ''}" onclick="seleccionarCopropietario('${c.id}')">
+            <div style="display:flex; align-items:center; gap:12px;">
+              <img class="avatar-thumb" src="${foto}" alt="${c.nombre_completo}" onerror="this.src='${avatarFallbackUrl(c.nombre_completo)}'" />
+              <div>
+                <div class="ticket-meta">
+                  <span class="radicado-code">${c.unidad_inmobiliaria}</span>
+                  <span class="badge badge-neutral">${c.calidad}</span>
+                  <span class="badge ${c.estado_dato === 'ACTIVO' ? 'badge-ok' : 'badge-danger'}">${c.estado_dato}</span>
+                </div>
+                <div class="ticket-desc"><strong>${c.nombre_completo}</strong></div>
+                <div class="ticket-contact">${c.tipo_documento} ${c.numero_documento} · Tel: ${c.telefono}</div>
+              </div>
+            </div>
+            <button type="button" class="btn btn-active">Ver ficha →</button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function seleccionarCopropietario(id) {
+      const c = copropietarios.find(x => x.id === id);
+      if (!c) return;
+      copropietarioSeleccionado = c;
+      renderCopropietarios();
+
+      const badge = document.getElementById('badgeEstadoCoprop');
+      badge.textContent = `${c.estado_dato} · Auth ${c.estado_autorizacion}`;
+      badge.className = c.estado_dato === 'ACTIVO' ? 'badge badge-ok' : 'badge badge-danger';
+
+      const extra = c.extra || {};
+      const foto = c.foto_url || avatarFallbackUrl(c.nombre_completo);
+      const saldoNum = Number(extra.saldo_adeudado ?? 0);
+      const saldoTexto = saldoNum > 0 ? `$ ${saldoNum.toLocaleString('es-CO')} COP` : '$ 0 COP (Al día)';
+
+      document.getElementById('contenedorExpedienteCoprop').innerHTML = `
+        <div class="profile-hero">
+          <img class="profile-photo-lg" src="${foto}" alt="Foto ${c.nombre_completo}" onerror="this.src='${avatarFallbackUrl(c.nombre_completo)}'" />
+          <div class="profile-hero-info">
+            <div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:6px;">
+              <span class="badge badge-done">${c.copropiedad}</span>
+              <span class="badge badge-neutral">${c.calidad}</span>
+            </div>
+            <h2>${c.nombre_completo}</h2>
+            <div style="font-size:13px; color:var(--text-muted); font-family:monospace;">
+              ${c.tipo_documento}: <strong>${c.numero_documento}</strong> · Unidad: <strong>${c.unidad_inmobiliaria}</strong>
+            </div>
+          </div>
+        </div>
+        <div class="profile-grid-data">
+          <div class="data-field"><div class="data-field-label">Teléfono / WhatsApp</div><div class="data-field-val">${c.telefono}</div></div>
+          <div class="data-field"><div class="data-field-label">Correo Electrónico</div><div class="data-field-val">${c.correo}</div></div>
+          <div class="data-field"><div class="data-field-label">Estado de Cartera (Ley 675)</div><div class="data-field-val" style="color:${c.tiene_cartera_mora ? 'var(--rose)' : 'var(--brand-green)'};">${c.tiene_cartera_mora ? 'EN MORA' : (extra.estado_cartera || 'AL DÍA')} · ${saldoTexto}</div></div>
+          <div class="data-field"><div class="data-field-label">Autorización Ley 1581</div><div class="data-field-val">${c.estado_autorizacion}</div></div>
+          <div class="data-field"><div class="data-field-label">Placa Vehicular Registrada</div><div class="data-field-val">${extra.placa_vehiculo || 'Sin vehículo registrado'}</div></div>
+          <div class="data-field"><div class="data-field-label">Biometría en Portería</div><div class="data-field-val">${extra.biometria_porteria ? 'Activa (SÍ)' : 'Suprimida / No registrada'}</div></div>
+        </div>
+      `;
+    }
+
+    function toggleCamposEdicion(valor) {
+      document.getElementById('camposEdicionTitular').style.display = valor === 'RECTIFICAR_DATOS' ? 'grid' : 'none';
+    }
+
+    function normalizarWhatsappCO(raw) {
+      const digitos = String(raw || '').replace(/\D/g, '');
+      if (!digitos) return '';
+      return digitos.length === 10 ? '57' + digitos : digitos;
+    }
+
+    async function cargarBandejaDesdeDB() {
+      const contenedor = document.getElementById('listaTickets');
+      contenedor.innerHTML = `<div style="padding:32px; text-align:center; color:#475569; font-size:13px;">Sincronizando tickets con Cloudflare D1...</div>`;
+      try {
+        const res = await fetch(`${getBaseWebhookUrl()}/pendientes`);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        const listaCruda = Array.isArray(data) ? data : (Array.isArray(data?.tickets) ? data.tickets : []);
+
+        tickets = listaCruda.map(row => ({
+          radicado: row.radicado,
+          tipo_solicitud: row.tipo_solicitud || 'ARCO',
+          canal_origen: row.canal_origen || 'EMAIL',
+          contacto_respuesta: row.contacto_respuesta || '',
+          descripcion: row.descripcion || 'Solicitud registrada en base de datos',
+          peticion_completa: row.peticion_completa || row.descripcion || 'Sin detalle adicional.',
+          datos_titular: row.datos_titular || null,
+          estado: normalizarEstado(row.estado),
+          horas_restantes: Number(row.horas_restantes ?? 0),
+          semaforo_sla: row.semaforo_sla || 'EN_TIEMPO'
+        }));
+
+        tickets.sort((a, b) => {
+          const pendA = esPendiente(a.estado) ? 0 : 1;
+          const pendB = esPendiente(b.estado) ? 0 : 1;
+          if (pendA !== pendB) return pendA - pendB;
+          return a.horas_restantes - b.horas_restantes;
+        });
+
+        renderTickets();
+      } catch (err) {
+        contenedor.innerHTML = `<div style="padding:24px; text-align:center; color:#be123c; font-size:12px;">No se pudo conectar con <code>/api/arco/pendientes</code> (${err.message}).</div>`;
+      }
+    }
+
+    function aplicarPlantilla(key) {
+      if (plantillas[key]) document.getElementById('inputRespuesta').value = plantillas[key];
+    }
+
+    function badgeSemaforo(semaforo, horas) {
+      if (semaforo === 'VENCIDO') return `<span class="badge badge-danger">VENCIDO (${horas}h)</span>`;
+      if (semaforo === 'CRITICO_48H') return `<span class="badge badge-warn">CRÍTICO · ${horas}h</span>`;
+      return `<span class="badge badge-ok">EN TIEMPO · ${horas}h</span>`;
+    }
+
+    function actualizarKPIs() {
+      const pendientes = tickets.filter(t => esPendiente(t.estado));
+      const criticos = pendientes.filter(t => t.semaforo_sla === 'CRITICO_48H' || t.semaforo_sla === 'VENCIDO');
+      const resueltos = tickets.filter(t => esCerrado(t.estado));
+
+      document.getElementById('kpiPendientes').textContent = pendientes.length;
+      document.getElementById('navBadgeTickets').textContent = pendientes.length;
+      document.getElementById('kpiCriticos').textContent = criticos.length;
+      document.getElementById('kpiResueltos').textContent = resueltos.length;
+    }
+
+    function renderTickets() {
+      actualizarKPIs();
+      const contenedor = document.getElementById('listaTickets');
+      const filtrados = tickets.filter(t => {
+        if (filtroActual === 'TODOS') return true;
+        if (filtroActual === 'PENDIENTE_REVISION') return esPendiente(t.estado);
+        return esCerrado(t.estado);
+      });
+
+      if (filtrados.length === 0) {
+        contenedor.innerHTML = `<div style="padding:32px; text-align:center; color:#64748b; font-size:13px;">No hay tickets en esta vista.</div>`;
+        return;
+      }
+
+      contenedor.innerHTML = filtrados.map(t => {
+        const cerrado = esCerrado(t.estado);
+        return `
+          <div class="ticket-item" onclick="seleccionarTicket('${t.radicado}')">
+            <div>
+              <div class="ticket-meta">
+                <span class="radicado-code">${t.radicado}</span>
+                <span class="badge badge-neutral">${t.tipo_solicitud}</span>
+                <span class="badge badge-neutral">${t.canal_origen}</span>
+                ${cerrado ? `<span class="badge badge-done">${t.estado}</span>` : badgeSemaforo(t.semaforo_sla, t.horas_restantes)}
+              </div>
+              <div class="ticket-desc">${t.descripcion}</div>
+              <div class="ticket-contact">Titular: ${t.contacto_respuesta}</div>
+            </div>
+            <button type="button" class="btn ${cerrado ? '' : 'btn-active'}">${cerrado ? 'Auditar' : 'Gestionar →'}</button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function filtrarTickets(estado) {
+      filtroActual = estado;
+      ['TODOS', 'PENDIENTE_REVISION', 'RESUELTO'].forEach(id => {
+        const btn = document.getElementById(`btn-${id}`);
+        if (btn) btn.className = id === estado ? 'btn btn-active' : 'btn';
+      });
+      renderTickets();
+    }
+
+    function parseExtra(d) {
+      if (!d) return {};
+      if (d.extra && typeof d.extra === 'object') return d.extra;
+      for (const val of Object.values(d)) {
+        if (val && typeof val === 'object' && !Array.isArray(val)) return val;
+        if (typeof val === 'string' && val.trim().startsWith('{')) {
+          try { return JSON.parse(val); } catch {}
+        }
+      }
+      return {};
+    }
+
+    function obtenerCamposTitular(d, fallbackCorreo) {
+      const extra = parseExtra(d);
+      const saldoNum = Number(extra.saldo_adeudado ?? d.saldo_adeudado ?? 0);
+      return {
+        nombre: d.nombre_completo || 'N/D',
+        tipoDoc: d.tipo_documento || 'CC',
+        numDoc: d.numero_documento || 'N/D',
+        unidad: d.unidad_inmobiliaria || 'N/D',
+        calidad: d.calidad || 'N/D',
+        correoPrincipal: d.correo_respuesta || fallbackCorreo || 'N/D',
+        telefono: d.telefono || extra.telefono || 'N/D',
+        placa: extra.placa_vehiculo || 'Ninguna',
+        biometria: extra.biometria_porteria ? 'Activo (SÍ)' : 'No registrado (NO)',
+        cartera: extra.estado_cartera || 'N/D',
+        saldo: saldoNum > 0 ? `$ ${saldoNum.toLocaleString('es-CO')} COP` : '$ 0 COP (Sin deuda)',
+        estado: d.estado || 'ACTIVO'
+      };
+    }
+
+    function renderFichaTitular(t) {
+      const visorDatos = document.getElementById('contenidoDatosTitular');
+      if (!t || !t.datos_titular) {
+        visorDatos.textContent = t
+          ? 'El registro del titular fue eliminado o no tiene atributos adicionales.'
+          : 'Selecciona un ticket para inspeccionar los datos del titular.';
+        return;
+      }
+      const info = obtenerCamposTitular(t.datos_titular, t.contacto_respuesta);
+      visorDatos.textContent =
+        `• Titular: ${info.nombre} (${info.tipoDoc} ${info.numDoc})\n` +
+        `• Inmueble / Calidad: ${info.unidad} · ${info.calidad}\n` +
+        `• Contacto: ${info.correoPrincipal} | Tel: ${info.telefono}\n` +
+        `• Operativo: Placa ${info.placa} | Biometría: ${info.biometria}\n` +
+        `• Cartera: ${info.cartera} | Saldo Adeudado: ${info.saldo}\n` +
+        `• Estado: ${info.estado}`;
+    }
+
+    function generarPazYSalvoPDFDesdePanel() {
+      if (!ticketSeleccionado || !ticketSeleccionado.datos_titular) {
+        alert('Selecciona primero un ticket con datos de titular en la bandeja izquierda.');
+        return;
+      }
+      const d = ticketSeleccionado.datos_titular;
+      const extra = parseExtra(d);
+      const info = obtenerCamposTitular(d, ticketSeleccionado.contacto_respuesta);
+      const saldoNum = Number(extra.saldo_adeudado ?? d.saldo_adeudado ?? 0);
+      const estadoCartera = String(extra.estado_cartera || 'AL_DIA').toUpperCase();
+
+      if (saldoNum > 0 || estadoCartera.includes('MORA')) {
+        alert(`No es posible emitir Paz y Salvo para ${info.nombre}. Estado: ${estadoCartera} | Saldo: ${info.saldo}`);
+        return;
+      }
+
+      const codigoVerificacion = `PYS-${new Date().getFullYear()}-${Math.floor(100000 + Math.random() * 900000)}`;
+      const fechaEmision = new Date().toLocaleDateString('es-CO', { year: 'numeric', month: 'long', day: 'numeric' });
+      const htmlCertificado = `
+        <div style="font-family: Arial, sans-serif; padding: 36px; color: #09253b;">
+          <h2 style="border-bottom:3px solid #09253b; padding-bottom:10px;">Habeas<span style="color:#0d8a6a;">PH</span> · PAZ Y SALVO (${codigoVerificacion})</h2>
+          <p style="margin:16px 0;">Certifica que <strong>${info.nombre}</strong> (${info.tipoDoc} ${info.numDoc}), unidad <strong>${info.unidad}</strong>, se encuentra <strong>${estadoCartera}</strong> (${info.saldo}) a fecha ${fechaEmision}.</p>
+        </div>`;
+      const wrapper = document.createElement('div');
+      wrapper.innerHTML = htmlCertificado;
+      if (typeof html2pdf === 'function') {
+        html2pdf().set({ margin: 10, filename: `Paz_y_Salvo_${info.numDoc}.pdf` }).from(wrapper).save();
+      }
+    }
+
+    function seleccionarTicket(radicado) {
+      const t = tickets.find(x => x.radicado === radicado);
+      if (!t) return;
+      ticketSeleccionado = t;
+      document.getElementById('inputRadicado').value = t.radicado;
+      document.getElementById('textoPeticionCompleta').textContent = t.peticion_completa;
+      document.getElementById('metaTitularSeleccionado').textContent = `${t.tipo_solicitud} · ${t.contacto_respuesta}`;
+      const infoTitular = t.datos_titular ? obtenerCamposTitular(t.datos_titular, t.contacto_respuesta) : null;
+      document.getElementById('inputWhatsappDestino').value = infoTitular?.telefono !== 'N/D' ? normalizarWhatsappCO(infoTitular.telefono) : '';
+      renderFichaTitular(t);
+      const badge = document.getElementById('badgeEstadoSeleccionado');
+      badge.textContent = t.estado;
+      badge.className = esPendiente(t.estado) ? 'badge badge-warn' : 'badge badge-done';
+    }
+
+    function insertarExtractoDatos() {
+      if (!ticketSeleccionado || !ticketSeleccionado.datos_titular) {
+        alert('Selecciona primero un ticket con datos de titular asociados.');
+        return;
+      }
+      const info = obtenerCamposTitular(ticketSeleccionado.datos_titular, ticketSeleccionado.contacto_respuesta);
+      document.getElementById('inputRespuesta').value =
+        `Cordial saludo,\n\nEn atención a su solicitud (Art. 14 Ley 1581 de 2012), informamos sus datos registrados:\n` +
+        `- Titular: ${info.nombre} (${info.tipoDoc} ${info.numDoc})\n- Unidad: ${info.unidad} (${info.calidad})\n` +
+        `- Contacto: ${info.correoPrincipal} / ${info.telefono}\n- Placa: ${info.placa} | Biometría: ${info.biometria}\n` +
+        `- Cartera: ${info.cartera} (${info.saldo})\n\nAtentamente,\nAdministración Propiedad Horizontal`;
+    }
+
+    async function aplicarCambioEnBD() {
+      const btnBD = document.getElementById('btnAplicarBD');
+      const box = document.getElementById('boxResultado');
+      const radicado = document.getElementById('inputRadicado').value.trim();
+      const accionBD = document.getElementById('selectAccionBD').value;
+      if (!radicado || accionBD === 'NINGUNA') {
+        alert('Selecciona un radicado y una acción válida sobre titulares.');
+        return;
+      }
+      const webhookUrl = limpiarUrlWebhook(document.getElementById('webhookUrl').value);
+      const telNormalizado = normalizarWhatsappCO(document.getElementById('editTelefono').value.trim());
+
+      btnBD.disabled = true;
+      btnBD.textContent = 'Aplicando...';
+      try {
+        const res = await fetch(webhookUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            modo_operacion: 'APLICAR_BD_TITULAR',
+            radicado,
+            analista_id: document.getElementById('analistaId').value.trim(),
+            actor_tipo: document.getElementById('selectActorTipo').value,
+            accion_bd: accionBD,
+            nuevo_telefono: telNormalizado,
+            nueva_placa: document.getElementById('editPlaca').value.trim().toUpperCase(),
+            nuevo_correo: document.getElementById('editCorreo').value.trim()
+          })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data?.message || `HTTP ${res.status}`);
+        await cargarBandejaDesdeDB();
+        await cargarCopropietariosDesdeDB();
+        seleccionarTicket(radicado);
+        box.style.display = 'block';
+        box.style.background = '#f4fbf8';
+        box.style.border = '1px solid #0d8a6a';
+        box.style.color = '#096c53';
+        box.textContent = `✅ Cambio aplicado en D1:\n${JSON.stringify(data, null, 2)}`;
+      } catch (err) {
+        box.style.display = 'block';
+        box.style.background = '#fffafa';
+        box.style.border = '1px solid #be123c';
+        box.style.color = '#be123c';
+        box.textContent = `❌ Error: ${err.message}`;
+      } finally {
+        btnBD.disabled = false;
+        btnBD.textContent = 'Aplicar cambio en BD';
+      }
+    }
+
+    async function enviarResolucion(e) {
+      e.preventDefault();
+      const btn = document.getElementById('btnSubmit');
+      const box = document.getElementById('boxResultado');
+      const webhookUrl = limpiarUrlWebhook(document.getElementById('webhookUrl').value);
+      const radicado = document.getElementById('inputRadicado').value.trim();
+
+      btn.disabled = true;
+      btn.textContent = 'Registrando cierre en D1...';
+      try {
+        const res = await fetch(webhookUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            modo_operacion: 'RESOLVER_Y_NOTIFICAR',
+            radicado,
+            canal_notificacion: document.getElementById('selectCanalNotif').value,
+            whatsapp_destino: normalizarWhatsappCO(document.getElementById('inputWhatsappDestino').value.trim()),
+            analista_id: document.getElementById('analistaId').value.trim(),
+            actor_tipo: document.getElementById('selectActorTipo').value,
+            decision: document.getElementById('selectDecision').value,
+            accion_bd: document.getElementById('selectAccionBD').value,
+            nuevo_telefono: normalizarWhatsappCO(document.getElementById('editTelefono').value.trim()),
+            nueva_placa: document.getElementById('editPlaca').value.trim().toUpperCase(),
+            nuevo_correo: document.getElementById('editCorreo').value.trim(),
+            respuesta_final: document.getElementById('inputRespuesta').value.trim()
+          })
+        });
+        const data = await res.json();
+        box.style.display = 'block';
+        box.style.background = '#f4fbf8';
+        box.style.border = '1px solid #0d8a6a';
+        box.style.color = '#096c53';
+        box.textContent = `✅ Cierre exitoso:\n${JSON.stringify(data, null, 2)}`;
+        await cargarBandejaDesdeDB();
+        await cargarCopropietariosDesdeDB();
+        seleccionarTicket(radicado);
+      } catch (err) {
+        box.style.display = 'block';
+        box.style.background = '#fffafa';
+        box.style.border = '1px solid #be123c';
+        box.style.color = '#be123c';
+        box.textContent = `❌ Error: ${err.message}`;
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Firmar Cierre y Notificar Titular';
+      }
+    }
+
+    function abrirModalNuevoTicket() { document.getElementById('modalNuevo').classList.add('open'); }
+    function cerrarModalNuevoTicket() { document.getElementById('modalNuevo').classList.remove('open'); }
+    function agregarTicketManual() {
+      const radicado = document.getElementById('nuevoRadicado').value.trim();
+      if (!radicado) return;
+      tickets.unshift({
         radicado,
-        analista_id: document.getElementById('analistaId').value.trim(),
-        actor_tipo: document.getElementById('selectActorTipo').value,
-        accion_bd: accionBD,
-        nuevo_telefono: telNormalizado,
-        nueva_placa: document.getElementById('editPlaca').value.trim().toUpperCase(),
-        nuevo_correo: document.getElementById('editCorreo').value.trim()
-      })
-    });
-    const data = await res.json();
-    if (!res.ok) throw new Error(data?.message || `HTTP ${res.status}`);
-    await cargarBandejaDesdeDB();
-    await cargarCopropietariosDesdeDB();
-    seleccionarTicket(radicado);
-    box.style.display = 'block';
-    box.style.background = '#f4fbf8';
-    box.style.border = '1px solid #0d8a6a';
-    box.style.color = '#096c53';
-    box.textContent = `✅ Cambio aplicado en D1:\n${JSON.stringify(data, null, 2)}`;
-  } catch (err) {
-    box.style.display = 'block';
-    box.style.background = '#fffafa';
-    box.style.border = '1px solid #be123c';
-    box.style.color = '#be123c';
-    box.textContent = `❌ Error: ${err.message}`;
-  } finally {
-    btnBD.disabled = false;
-    btnBD.textContent = 'Aplicar cambio en BD';
-  }
-}
+        tipo_solicitud: document.getElementById('nuevoTipo').value,
+        canal_origen: 'EMAIL',
+        contacto_respuesta: document.getElementById('nuevoContacto').value.trim() || 'titular@ejemplo.com',
+        descripcion: document.getElementById('nuevoDesc').value.trim() || 'Solicitud manual.',
+        peticion_completa: document.getElementById('nuevoDesc').value.trim() || 'Solicitud manual.',
+        datos_titular: null,
+        estado: 'PENDIENTE_APROBACION_LIDER',
+        horas_restantes: 72.0,
+        semaforo_sla: 'EN_TIEMPO'
+      });
+      cerrarModalNuevoTicket();
+      renderTickets();
+      seleccionarTicket(radicado);
+    }
 
-async function enviarResolucion(e) {
-  e.preventDefault();
-  const btn = document.getElementById('btnSubmit');
-  const box = document.getElementById('boxResultado');
-  const webhookUrl = limpiarUrlWebhook(document.getElementById('webhookUrl').value);
-  const radicado = document.getElementById('inputRadicado').value.trim();
-
-  btn.disabled = true;
-  btn.textContent = 'Registrando cierre en D1...';
-  try {
-    const res = await fetch(webhookUrl, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        modo_operacion: 'RESOLVER_Y_NOTIFICAR',
-        radicado,
-        canal_notificacion: document.getElementById('selectCanalNotif').value,
-        whatsapp_destino: normalizarWhatsappCO(document.getElementById('inputWhatsappDestino').value.trim()),
-        analista_id: document.getElementById('analistaId').value.trim(),
-        actor_tipo: document.getElementById('selectActorTipo').value,
-        decision: document.getElementById('selectDecision').value,
-        accion_bd: document.getElementById('selectAccionBD').value,
-        nuevo_telefono: normalizarWhatsappCO(document.getElementById('editTelefono').value.trim()),
-        nueva_placa: document.getElementById('editPlaca').value.trim().toUpperCase(),
-        nuevo_correo: document.getElementById('editCorreo').value.trim(),
-        respuesta_final: document.getElementById('inputRespuesta').value.trim()
-      })
-    });
-    const data = await res.json();
-    box.style.display = 'block';
-    box.style.background = '#f4fbf8';
-    box.style.border = '1px solid #0d8a6a';
-    box.style.color = '#096c53';
-    box.textContent = `✅ Cierre exitoso:\n${JSON.stringify(data, null, 2)}`;
-    await cargarBandejaDesdeDB();
-    await cargarCopropietariosDesdeDB();
-    seleccionarTicket(radicado);
-  } catch (err) {
-    box.style.display = 'block';
-    box.style.background = '#fffafa';
-    box.style.border = '1px solid #be123c';
-    box.style.color = '#be123c';
-    box.textContent = `❌ Error: ${err.message}`;
-  } finally {
-    btn.disabled = false;
-    btn.textContent = 'Firmar Cierre y Notificar Titular';
-  }
-}
-
-function abrirModalNuevoTicket() { document.getElementById('modalNuevo').classList.add('open'); }
-function cerrarModalNuevoTicket() { document.getElementById('modalNuevo').classList.remove('open'); }
-function agregarTicketManual() {
-  const radicado = document.getElementById('nuevoRadicado').value.trim();
-  if (!radicado) return;
-  tickets.unshift({
-    radicado,
-    tipo_solicitud: document.getElementById('nuevoTipo').value,
-    canal_origen: 'EMAIL',
-    contacto_respuesta: document.getElementById('nuevoContacto').value.trim() || 'titular@ejemplo.com',
-    descripcion: document.getElementById('nuevoDesc').value.trim() || 'Solicitud manual.',
-    peticion_completa: document.getElementById('nuevoDesc').value.trim() || 'Solicitud manual.',
-    datos_titular: null,
-    estado: 'PENDIENTE_APROBACION_LIDER',
-    horas_restantes: 72.0,
-    semaforo_sla: 'EN_TIEMPO'
-  });
-  cerrarModalNuevoTicket();
-  renderTickets();
-  seleccionarTicket(radicado);
-}
-
-cargarBandejaDesdeDB();
-cargarCopropietariosDesdeDB();
-</script>
+    cargarBandejaDesdeDB();
+    cargarCopropietariosDesdeDB();
+    cargarCarteraDesdeDB();
+    cargarConvivenciaDesdeDB();
+  </script>
 </body>
 </html>
-

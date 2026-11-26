@@ -1,4 +1,6 @@
 ﻿import { handleCarteraRoutes } from "./cartera_module.js";
+import { handleConvivenciaRoutes } from "./convivencia_module.js";
+
 
 const CORS_HEADERS = {
   "Access-Control-Allow-Origin": "*",
@@ -524,9 +526,14 @@ export default {
       return new Response(null, { status: 204, headers: CORS_HEADERS });
     }
 
-    const carteraResp = await handleCarteraRoutes(request, env);
+   const carteraResp = await handleCarteraRoutes(request, env);
     if (carteraResp) {
       return carteraResp;
+    }
+
+    const convivenciaResp = await handleConvivenciaRoutes(request, env);
+    if (convivenciaResp) {
+      return convivenciaResp;
     }
 
     const url = new URL(request.url);
@@ -550,3 +557,4 @@ export default {
     return new Response("HabeasPH Worker activo", { status: 200 });
   },
 };
+

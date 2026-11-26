@@ -1,4 +1,4 @@
-services:
+﻿services:
   postgres-arco:
     image: postgres:16-alpine
     container_name: postgres_arco_ph
@@ -8,7 +8,25 @@ services:
       POSTGRES_PASSWORD: AdminPassword2026!
       POSTGRES_DB: arco_ph_beta
     ports:
-      - "5433:5432" # Usamos puerto 5433 externo para no chocar si ya tienes otro Postgres en 5432
+      - "5433:5432"
     volumes:
       - ./postgres_data:/var/lib/postgresql/data
       - ./init-db:/docker-entrypoint-initdb.d
+
+  n8n:
+    image: n8nio/n8n:latest
+    container_name: n8n_arco
+    restart: unless-stopped
+    ports:
+      - "5678:5678"
+    environment:
+      - N8N_CORS_ORIGIN=*
+      - N8N_CORS_ALLOWED_METHODS=GET,POST,PUT,DELETE,OPTIONS
+      - N8N_CORS_ALLOWED_HEADERS=Content-Type,Authorization
+      - WEBHOOK_URL=https://arco.admincopropiedad.online/
+    volumes:
+      - n8n_nuevo_data:/home/node/.n8n
+
+volumes:
+  n8n_nuevo_data:
+    external: true

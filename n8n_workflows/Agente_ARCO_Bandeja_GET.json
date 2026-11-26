@@ -22,7 +22,7 @@
     {
       "parameters": {
         "operation": "executeQuery",
-        "query": "SELECT\n  t.radicado,\n  t.tipo_solicitud,\n  t.canal_origen,\n  t.contacto_respuesta,\n  COALESCE(\n    row_to_json(t)->>'descripcion_solicitud',\n    row_to_json(t)->>'resumen',\n    'Solicitud ARCO radicada'\n  ) AS descripcion,\n  COALESCE(\n    row_to_json(t)->>'mensaje_original',\n    row_to_json(t)->>'cuerpo_mensaje',\n    row_to_json(t)->>'texto_solicitud',\n    row_to_json(t)->>'descripcion_solicitud',\n    'Sin texto completo registrado'\n  ) AS peticion_completa,\n  t.estado,\n  ROUND(EXTRACT(EPOCH FROM (t.fecha_limite_sla - NOW())) / 3600.0, 1) AS horas_restantes,\n  CASE\n    WHEN t.fecha_limite_sla < NOW() THEN 'VENCIDO'\n    WHEN t.fecha_limite_sla <= NOW() + INTERVAL '48 hours' THEN 'CRITICO_48H'\n    ELSE 'EN_TIEMPO'\n  END AS semaforo_sla,\n  row_to_json(tit) AS datos_titular\nFROM tickets_arco t\nLEFT JOIN titulares tit\n  ON LOWER(TRIM(COALESCE(row_to_json(tit)->>'correo_respuesta', row_to_json(tit)->>'email', ''))) = LOWER(TRIM(t.contacto_respuesta))\n  OR COALESCE(row_to_json(tit)->>'numero_documento', '') = COALESCE(row_to_json(t)->>'numero_documento', '')\nORDER BY\n  CASE WHEN t.estado IN ('PENDIENTE_REVISION', 'EN_REVISION') THEN 0 ELSE 1 END ASC,\n  t.fecha_limite_sla ASC\nLIMIT 50;",
+        "query": "SELECT \n  t.radicado,\n  t.tipo_solicitud,\n  t.canal_origen,\n  t.contacto_respuesta,\n  LEFT(t.descripcion_solicitud, 110) AS descripcion,\n  t.descripcion_solicitud AS peticion_completa,\n  t.estado,\n  ROUND(EXTRACT(EPOCH FROM (t.fecha_limite_sla - NOW())) / 3600.0, 1) AS horas_restantes,\n  CASE\n    WHEN t.fecha_limite_sla < NOW() THEN 'VENCIDO'\n    WHEN t.fecha_limite_sla <= NOW() + INTERVAL '48 hours' THEN 'CRITICO_48H'\n    ELSE 'EN_TIEMPO'\n  END AS semaforo_sla,\n  row_to_json(tit.*) AS datos_titular\nFROM tickets_arco t\nLEFT JOIN titulares tit ON t.titular_id = tit.id\nORDER BY t.fecha_limite_sla ASC;",
         "options": {}
       },
       "id": "dfa7d092-7c4e-4098-b948-d22ca4c4cd3d",
@@ -85,7 +85,7 @@
     "executionOrder": "v1",
     "binaryMode": "separate"
   },
-  "versionId": "41015b7c-c369-4788-82c4-654b4c6fc391",
+  "versionId": "51f54d33-f501-47b8-83a5-a2e1610bf061",
   "meta": {
     "instanceId": "a2e4b1c353f20eeaa41f2fd1daeef118c11f739b88c37d22c70965e72dbaa909"
   },

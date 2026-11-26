@@ -1,13 +1,10 @@
-﻿# Respaldos y datos sensibles (Ley 1581 de 2012)
-*.sql
-*.bak
-*.csv
-.env
+﻿.env
 *.log
-
-# Archivos temporales de sistema
+*.tmp
+node_modules/
 .DS_Store
 Thumbs.db
-
-# Volumen de datos local PostgreSQL
 postgres_data/
+n8n_data/
+_archivo_viejo/
+docker-compose.yml

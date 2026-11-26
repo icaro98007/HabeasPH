@@ -1,0 +1,401 @@
+{
+  "name": "Agente_ARCO_Cierre_HITL",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "arco/resolver-ticket",
+        "responseMode": "lastNode",
+        "options": {
+          "allowedOrigins": "*"
+        }
+      },
+      "id": "94a418d1-4d54-4a38-9edb-e9f515180aa1",
+      "name": "1. Webhook Resolucion Analista",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        -528,
+        -32
+      ],
+      "webhookId": "arco-resolver-ticket-hitl"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "WITH ticket_cerrado AS (\n  UPDATE tickets_arco\n  SET \n    estado = '{{ String($json.body.decision || \"RESUELTO\").toUpperCase() === \"RECHAZADO\" ? \"RECHAZADO\" : \"RESUELTO\" }}',\n    respuesta_final = '{{ String($json.body.respuesta_final || \"\").replace(/\\r?\\n/g, \"\\\\n\").replace(/'/g, \"''\") }}',\n    fecha_cierre = NOW()\n  WHERE radicado = '{{ String($json.body.radicado || \"\").trim().replace(/'/g, \"''\") }}'\n    AND estado IN ('PENDIENTE_REVISION', 'EN_REVISION', 'ABIERTO', 'PENDIENTE')\n  RETURNING id, radicado, copropiedad_id, titular_id, canal_origen, contacto_respuesta, respuesta_final, estado\n)\nINSERT INTO auditoria_logs (ticket_id, copropiedad_id, actor_tipo, actor_id, accion, detalle)\nSELECT \n  id,\n  copropiedad_id,\n  '{{ String($json.body.actor_tipo || \"ANALISTA\").toUpperCase().replace(/'/g, \"''\") }}',\n  '{{ String($json.body.analista_id || \"ANALISTA_KPO\").replace(/'/g, \"''\") }}',\n  'CIERRE_RESOLUCION_HITL',\n  jsonb_build_object(\n    'radicado', radicado,\n    'estado_final', estado,\n    'canal_origen', canal_origen,\n    'contacto_respuesta', contacto_respuesta,\n    'respuesta_final', respuesta_final\n  )\nFROM ticket_cerrado\nRETURNING *;",
+        "options": {}
+      },
+      "id": "c0c0d2bf-c104-43a7-ac24-c12effb7a3bb",
+      "name": "2. Cerrar Ticket y Log Inmutable",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        -48,
+        -32
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "jWEBAHfqu7KuMlzI",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 1
+          },
+          "conditions": [
+            {
+              "id": "cond-ticket-encontrado",
+              "leftValue": "={{ $json.id }}",
+              "rightValue": "",
+              "operator": {
+                "type": "number",
+                "operation": "exists",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {
+          "looseTypeValidation": true
+        }
+      },
+      "id": "f049afae-782c-4599-949e-c2638e20609c",
+      "name": "3. ¿Ticket Existía y Estaba Pendiente?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        208,
+        -32
+      ]
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 1
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.detalle.canal_origen }}",
+                    "rightValue": "WHATSAPP",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 1
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.detalle.canal_origen }}",
+                    "rightValue": "EMAIL",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 1
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.detalle.canal_origen }}",
+                    "rightValue": "PRESENCIAL",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "c6fa8a16-04c5-48b4-9cf6-91dfa025b20e",
+      "name": "4. Switch Canal Respuesta",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3,
+      "position": [
+        480,
+        -112
+      ]
+    },
+    {
+      "parameters": {
+        "fromEmail": "conjuntopinos2026@gmail.com",
+        "toEmail": "={{ $json.detalle.contacto_respuesta }}",
+        "subject": "=Respuesta Definitiva Solicitud Habeas Data - Radicado {{ $json.detalle.radicado }}",
+        "emailFormat": "text",
+        "text": "=Cordial saludo,\n\nEn atención a su solicitud de Habeas Data registrada bajo el radicado {{ $json.detalle.radicado }}, le informamos que su requerimiento ha sido gestionado con estado: {{ $json.detalle.estado_final }}.\n\nRespuesta de fondo:\n{{ $json.detalle.respuesta_final }}\n\nAtentamente,\nOficial de Protección de Datos - Propiedad Horizontal",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "id": "8811632f-6dca-4523-a128-b8b0228c9ead",
+      "name": "5. Enviar Respuesta Final Email",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        768,
+        -112
+      ],
+      "webhookId": "d586ed6f-507e-4fad-9484-f43ca5d95bef",
+      "credentials": {
+        "smtp": {
+          "id": "RFd7kDBoCrmGWbRu",
+          "name": "SMTP account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "err-msg",
+              "name": "status",
+              "value": "ERROR_TICKET_NO_ENCONTRADO_O_YA_CERRADO",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "4dd7fd2b-c5eb-4568-94c6-e5c1594a310b",
+      "name": "Ticket No Encontrado o Ya Cerrado",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        480,
+        112
+      ]
+    },
+    {
+      "parameters": {
+        "path": "ae6dda65-a27c-4cb8-bf01-755feb0bb6f9",
+        "options": {
+          "allowedOrigins": "*"
+        }
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.2,
+      "position": [
+        -512,
+        -224
+      ],
+      "id": "1d71918f-5278-4b28-b61c-6e1eea4a3a3a",
+      "name": "Webhook Resolucion Analista",
+      "webhookId": "ae6dda65-a27c-4cb8-bf01-755feb0bb6f9"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://graph.facebook.com/v21.0/1359708537235057/messages",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{\n  JSON.stringify({\n    messaging_product: \"whatsapp\",\n    to: String(\n      $('1. Webhook Resolucion Analista').first().json.body?.contacto_respuesta ||\n      $('1. Webhook Resolucion Analista').first().json.contacto_respuesta ||\n      $('2. Cerrar Ticket y Log Inmutable').first().json.contacto_respuesta ||\n      $('2. Cerrar Ticket y Log Inmutable').first().json.telefono_whatsapp ||\n      \"\"\n    ).replace(/\\D/g, \"\"),\n    type: \"text\",\n    text: {\n      body: `📋 *Resolución Oficial Solicitud ARCO (Ley 1581 de 2012)*\\n\\n• *Radicado:* ${$('1. Webhook Resolucion Analista').first().json.body?.radicado || $('2. Cerrar Ticket y Log Inmutable').first().json.radicado}\\n• *Decisión:* ${$('1. Webhook Resolucion Analista').first().json.body?.decision || $('2. Cerrar Ticket y Log Inmutable').first().json.estado}\\n\\n*Respuesta de la Administración:*\\n${$('1. Webhook Resolucion Analista').first().json.body?.respuesta_final || $('2. Cerrar Ticket y Log Inmutable').first().json.respuesta_final}\\n\\n_Este mensaje constituye notificación oficial conforme al término legal aplicable._`\n    }\n  })\n}}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        656,
+        -272
+      ],
+      "id": "e00080a5-0094-4105-841e-7d8245a1f2e1",
+      "name": "HTTP Request2",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "Sg8IQdYfsxlLV4O3",
+          "name": "Header Auth account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "124f2aeb-753e-4cbb-95e5-de4a44186141",
+              "leftValue": "={{ $json.body.modo_operacion }}",
+              "rightValue": "APLICAR_BD_TITULAR",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        -304,
+        -32
+      ],
+      "id": "3d0e23c0-6257-4977-92a6-c01e746f46e2",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "WITH params AS (\n  SELECT\n    '{{ String($json.body.radicado || \"\").trim().replace(/'/g, \"''\") }}' AS radicado,\n    '{{ String($json.body.accion_bd || \"NINGUNA\").trim().replace(/'/g, \"''\") }}' AS accion_bd,\n    regexp_replace('{{ String($json.body.nuevo_telefono || \"\").trim() }}', '\\D', '', 'g') AS tel_digits,\n    '{{ String($json.body.nueva_placa || \"\").trim().toUpperCase().replace(/'/g, \"''\") }}' AS nueva_placa,\n    '{{ String($json.body.nuevo_correo || \"\").trim().replace(/'/g, \"''\") }}' AS nuevo_correo\n),\ntel_norm AS (\n  SELECT\n    CASE\n      WHEN tel_digits = '' THEN ''\n      WHEN length(tel_digits) = 10 THEN '57' || tel_digits\n      ELSE tel_digits\n    END AS telefono_57\n  FROM params\n),\nt_ref AS (\n  SELECT ta.titular_id\n  FROM tickets_arco ta\n  CROSS JOIN params p\n  WHERE ta.radicado = p.radicado\n  LIMIT 1\n),\ntitular_actualizado AS (\n  UPDATE titulares t\n  SET\n    telefono_whatsapp = CASE\n      WHEN p.accion_bd = 'RECTIFICAR_DATOS' AND tn.telefono_57 <> ''\n      THEN tn.telefono_57\n      ELSE t.telefono_whatsapp\n    END,\n    email = CASE\n      WHEN p.accion_bd = 'RECTIFICAR_DATOS' AND p.nuevo_correo <> ''\n      THEN p.nuevo_correo\n      ELSE t.email\n    END,\n    datos_almacenados = CASE\n      WHEN p.accion_bd = 'RECTIFICAR_DATOS' THEN\n        COALESCE(t.datos_almacenados, '{}'::jsonb)\n        || CASE WHEN tn.telefono_57 <> ''\n                THEN jsonb_build_object('telefono', tn.telefono_57)\n                ELSE '{}'::jsonb END\n        || CASE WHEN p.nueva_placa <> ''\n                THEN jsonb_build_object('placa_vehiculo', p.nueva_placa)\n                ELSE '{}'::jsonb END\n      WHEN p.accion_bd = 'SUPRIMIR_SECUNDARIOS' THEN\n        COALESCE(t.datos_almacenados, '{}'::jsonb) || '{\"biometria_porteria\": false}'::jsonb\n      ELSE COALESCE(t.datos_almacenados, '{}'::jsonb)\n    END,\n    estado_dato = CASE\n      WHEN p.accion_bd = 'REVOCAR_AUTORIZACION' THEN 'REVOCADO_COMUNICACIONES'\n      WHEN p.accion_bd = 'SUPRIMIR_TITULAR' THEN 'SUPRIMIDO'\n      ELSE t.estado_dato\n    END,\n    actualizado_en = NOW()\n  FROM t_ref, params p, tel_norm tn\n  WHERE t.id = t_ref.titular_id\n  RETURNING t.*\n)\nSELECT\n  'BD_TITULAR_ACTUALIZADA' AS status,\n  row_to_json(titular_actualizado.*) AS datos_titular\nFROM titular_actualizado;",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.7,
+      "position": [
+        -32,
+        -176
+      ],
+      "id": "44cd6eb4-ef61-4de5-8030-f817a98e822a",
+      "name": "Execute a SQL query",
+      "credentials": {
+        "postgres": {
+          "id": "jWEBAHfqu7KuMlzI",
+          "name": "Postgres account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "1. Webhook Resolucion Analista": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "2. Cerrar Ticket y Log Inmutable": {
+      "main": [
+        [
+          {
+            "node": "3. ¿Ticket Existía y Estaba Pendiente?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "3. ¿Ticket Existía y Estaba Pendiente?": {
+      "main": [
+        [
+          {
+            "node": "4. Switch Canal Respuesta",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Ticket No Encontrado o Ya Cerrado",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "4. Switch Canal Respuesta": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request2",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "5. Enviar Respuesta Final Email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Execute a SQL query",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "2. Cerrar Ticket y Log Inmutable",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "3674ce23-597b-463e-b19a-49db6d801ada",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "a2e4b1c353f20eeaa41f2fd1daeef118c11f739b88c37d22c70965e72dbaa909"
+  },
+  "nodeGroups": [],
+  "id": "zYY82C276xikQ5sN",
+  "tags": []
+}

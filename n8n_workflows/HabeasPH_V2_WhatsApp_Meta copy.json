@@ -19,14 +19,14 @@
     },
     {
       "parameters": {
-        "jsCode": "// Detecta dinámicamente el canal de origen sin romper si otro disparador no se ejecutó\nlet canalOrigen = 'WHATSAPP';\nlet remitenteContacto = '';\nlet mensajeTexto = '';\nlet docEntrada = '';\nlet verificadoPresencial = false;\n\n// 1. Verificar si viene de Ventanilla Presencial\ntry {\n  const pres = $('Normalizar_Presencial').first()?.json;\n  if (pres && pres.canal_origen === 'PRESENCIAL') {\n    canalOrigen = 'PRESENCIAL';\n    remitenteContacto = String(pres.remitente_contacto || '').trim();\n    mensajeTexto = String(pres.mensaje_texto || '').trim();\n    docEntrada = String(pres.numero_documento || '').replace(/\\D/g, '');\n    verificadoPresencial = Boolean(pres.verificado_presencial);\n  }\n} catch (e) {}\n\n// 2. Verificar si viene de Correo Electrónico\nif (canalOrigen === 'WHATSAPP') {\n  try {\n    const mail = $('Normalizar_Email').first()?.json;\n    if (mail && mail.canal_origen === 'EMAIL') {\n      canalOrigen = 'EMAIL';\n      remitenteContacto = String(mail.remitente_contacto || '').trim().toLowerCase();\n      mensajeTexto = String(mail.mensaje_texto || '').trim();\n    }\n  } catch (e) {}\n}\n\n// 3. Respaldo por defecto: Meta Cloud API (WhatsApp)\nif (canalOrigen === 'WHATSAPP') {\n  try {\n    const rawBody = $('Webhook').first()?.json?.body || {};\n    const msgObj = rawBody.entry?.[0]?.changes?.[0]?.value?.messages?.[0] || rawBody.value?.messages?.[0] || {};\n    mensajeTexto = String(msgObj.text?.body || '').trim();\n    remitenteContacto = String(msgObj.from || '').replace(/\\D/g, '');\n  } catch (e) {}\n}\n\n// Parsear salida de Ollama\nlet llmOutput = $input.first().json.response || $input.first().json.text || '{}';\nlet parsed;\ntry {\n  parsed = typeof llmOutput === 'string' ? JSON.parse(llmOutput) : llmOutput;\n} catch (e) {\n  parsed = {\n    tipo_solicitud: 'DESCONOCIDO',\n    numero_documento: null,\n    copropiedad_mencionada: null,\n    es_apoderado: false,\n    resumen_solicitud: mensajeTexto || 'Sin detalle'\n  };\n}\n\n// Prioriza documento extraído por Ollama, luego el digitado en ventanilla, y por último respaldo regex\nconst docLLM = parsed.numero_documento ? String(parsed.numero_documento).replace(/\\D/g, '') : '';\nconst docRegex = (mensajeTexto.match(/\\b\\d{6,11}\\b/) || [''])[0];\nconst docLimpio = docLLM || docEntrada || docRegex;\n\nreturn [{\n  json: {\n    canal_origen: canalOrigen,\n    remitente_contacto: remitenteContacto,\n    telefono_remitente: canalOrigen === 'WHATSAPP' ? remitenteContacto : '',\n    verificado_presencial: verificadoPresencial,\n    mensaje_original: mensajeTexto,\n    adjunto_url: null,\n    tipo_solicitud: parsed.tipo_solicitud || 'DESCONOCIDO',\n    numero_documento: docLimpio,\n    copropiedad_mencionada: parsed.copropiedad_mencionada || null,\n    es_apoderado: Boolean(parsed.es_apoderado),\n    resumen_solicitud: parsed.resumen_solicitud || mensajeTexto\n  }\n}];"
+        "jsCode": "// Detecta dinámicamente el canal de origen sin romper si otro disparador no se ejecutó\nlet canalOrigen = 'WHATSAPP';\nlet remitenteContacto = '';\nlet mensajeTexto = '';\nlet docEntrada = '';\nlet verificadoPresencial = false;\n\n// 1. Verificar si viene de Ventanilla Presencial\ntry {\n  const pres = $('Normalizar_Presencial').first()?.json;\n  if (pres && pres.canal_origen === 'PRESENCIAL') {\n    canalOrigen = 'PRESENCIAL';\n    remitenteContacto = String(pres.remitente_contacto || '').trim();\n    mensajeTexto = String(pres.mensaje_texto || '').trim();\n    docEntrada = String(pres.numero_documento || '').replace(/\\D/g, '');\n    verificadoPresencial = Boolean(pres.verificado_presencial);\n  }\n} catch (e) {}\n\n// 2. Verificar si viene de Correo Electrónico\nif (canalOrigen === 'WHATSAPP') {\n  try {\n    const mail = $('Normalizar_Email').first()?.json;\n    if (mail && mail.canal_origen === 'EMAIL') {\n      canalOrigen = 'EMAIL';\n      remitenteContacto = String(mail.remitente_contacto || '').trim().toLowerCase();\n      mensajeTexto = String(mail.mensaje_texto || '').trim();\n    }\n  } catch (e) {}\n}\n\n// 3. Respaldo por defecto: Meta Cloud API (WhatsApp)\nif (canalOrigen === 'WHATSAPP') {\n  try {\n    const rawBody = $('Webhook').first()?.json?.body || {};\n    const msgObj = rawBody.entry?.[0]?.changes?.[0]?.value?.messages?.[0] || rawBody.value?.messages?.[0] || {};\n    mensajeTexto = String(msgObj.text?.body || '').trim();\n    remitenteContacto = String(msgObj.from || '').replace(/\\D/g, '');\n  } catch (e) {}\n}\n\n// Limpiar bloques ```json si el modelo los incluye y parsear salida de Ollama\nlet rawLlm = $input.first().json.response ?? $input.first().json.text ?? $input.first().json ?? '{}';\nlet parsed;\n\ntry {\n  if (typeof rawLlm === 'string') {\n    const cleaned = rawLlm.replace(/```json\\s*/gi, '').replace(/```\\s*/g, '').trim();\n    parsed = JSON.parse(cleaned);\n  } else {\n    parsed = rawLlm;\n  }\n} catch (e) {\n  parsed = {\n    tipo_solicitud: 'DESCONOCIDO',\n    numero_documento: null,\n    copropiedad_mencionada: null,\n    es_apoderado: false,\n    resumen_solicitud: null\n  };\n}\n\n// Prioriza documento extraído por Ollama, luego el digitado en ventanilla, y por último respaldo regex\nconst docLLM = parsed.numero_documento ? String(parsed.numero_documento).replace(/\\D/g, '') : '';\nconst docRegex = (mensajeTexto.match(/\\b\\d{6,11}\\b/) || [''])[0];\nconst docLimpio = docLLM || docEntrada || docRegex;\n\n// Evitar resúmenes vacíos o excesivamente genéricos sin el detalle del mensaje\nconst resumenLLM = parsed.resumen_solicitud ? String(parsed.resumen_solicitud).trim() : '';\nconst esGenerico = !resumenLLM || /^reclamo para rectificar y suprimir datos personales\\.?$/i.test(resumenLLM);\nconst resumenFinal = esGenerico\n  ? (mensajeTexto.slice(0, 220) || 'Sin detalle')\n  : resumenLLM;\n\nreturn [{\n  json: {\n    canal_origen: canalOrigen,\n    remitente_contacto: remitenteContacto,\n    telefono_remitente: canalOrigen === 'WHATSAPP' ? remitenteContacto : '',\n    verificado_presencial: verificadoPresencial,\n    mensaje_original: mensajeTexto,\n    detalle_solicitud: mensajeTexto || resumenFinal,\n    adjunto_url: null,\n    tipo_solicitud: parsed.tipo_solicitud || 'DESCONOCIDO',\n    numero_documento: docLimpio,\n    copropiedad_mencionada: parsed.copropiedad_mencionada || null,\n    es_apoderado: Boolean(parsed.es_apoderado),\n    resumen_solicitud: resumenFinal\n  }\n}];"
       },
       "id": "32784929-95e7-4139-9e48-1cd1666bf71b",
       "name": "3. Normalizar Datos Entrada",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        480,
+        704,
         272
       ]
     },
@@ -43,7 +43,7 @@
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.5,
       "position": [
-        720,
+        944,
         272
       ],
       "alwaysOutputData": true,
@@ -84,7 +84,7 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2,
       "position": [
-        960,
+        1184,
         272
       ]
     },
@@ -101,7 +101,7 @@
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.5,
       "position": [
-        1248,
+        1472,
         416
       ],
       "credentials": {
@@ -140,7 +140,7 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2,
       "position": [
-        1152,
+        1376,
         192
       ]
     },
@@ -153,7 +153,7 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        1344,
+        1568,
         64
       ]
     },
@@ -170,7 +170,7 @@
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.5,
       "position": [
-        1520,
+        1744,
         16
       ],
       "credentials": {
@@ -193,7 +193,7 @@
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.5,
       "position": [
-        1344,
+        1568,
         240
       ],
       "alwaysOutputData": true,
@@ -206,21 +206,21 @@
     },
     {
       "parameters": {
-        "jsCode": "// Reglas HITL: 15 días hábiles (~21 días calendario), escalamiento al Líder en Supresión/Revocatoria y alerta Ley 675\nconst titular = $('4. Verificar Identidad y Auditoria (SELECT)').first().json;\nconst req = $('3. Normalizar Datos Entrada').first().json;\nconst analista = $input.first().json;\n\nconst radicado = 'ARCO-' + new Date().getFullYear() + '-' + Math.floor(100000 + Math.random() * 900000);\nconst slaDate = new Date(Date.now() + 21 * 24 * 60 * 60 * 1000).toISOString();\n\nconst esCritica = ['SUPRESION', 'REVOCATORIA'].includes(req.tipo_solicitud);\nconst estadoTicket = esCritica ? 'PENDIENTE_APROBACION_LIDER' : 'ABIERTO';\n\nlet notaLegalInterna = req.resumen_solicitud;\nif (esCritica && titular.tiene_cartera_mora) {\n  notaLegalInterna += ' [ALERTA LEY 675: Titular registra cartera en mora. Validar deber legal de conservación antes de aprobar supresión].';\n}\n\nconst mensajeTitular = `Hola ${titular.nombre_completo}. Hemos radicado tu solicitud de *${req.tipo_solicitud}* para *${titular.nombre_copropiedad}* bajo el número *${radicado}*.\\n\\n` +\n  `• *Estado:* ${esCritica ? 'En revisión de aprobación legal (Supervisión)' : 'Asignada a especialista KPO'}\\n` +\n  `• *Plazo máximo legal (Ley 1581):* 15 días hábiles (hasta el ${new Date(slaDate).toLocaleDateString('es-CO')}).\\n\\n` +\n  `Te notificaremos por este medio una vez ejecutada y auditada tu solicitud.`;\n\nreturn [{\n  json: {\n    radicado,\n    slaDate,\n    copropiedad_id: titular.copropiedad_id,\n    titular_id: titular.titular_id,\n    telefono_solicitante: req.telefono_remitente,\n    es_apoderado: req.es_apoderado,\n    documento_poder_url: req.adjunto_url,\n    tipo_solicitud: req.tipo_solicitud === 'DESCONOCIDO' ? 'ACTUALIZACION' : req.tipo_solicitud,\n    descripcion_solicitud: notaLegalInterna,\n    estado_ticket: estadoTicket,\n    asignado_a: analista.analista_id || null,\n    analista_nombre: analista.analista_nombre || 'Líder de Proyecto',\n    mensaje_whatsapp: mensajeTitular\n  }\n}];"
+        "jsCode": "// Reglas HITL: 15 días hábiles (~21 días calendario), escalamiento al Líder en Supresión/Revocatoria y alerta Ley 675\nconst titular = $('4. Verificar Identidad y Auditoria (SELECT)').first().json;\nconst req = $('3. Normalizar Datos Entrada').first().json;\nconst analista = $input.first().json;\n\n// Buscar cuerpo del correo en posibles propiedades de req o del primer ítem disponible\nconst fuenteEntrada = $input.all()[0]?.json || {};\nconst cuerpoDetectado = String(\n  req.cuerpo_correo ||\n  req.body_text ||\n  req.text ||\n  req.textPlain ||\n  req.snippet ||\n  fuenteEntrada.text ||\n  fuenteEntrada.textPlain ||\n  fuenteEntrada.snippet ||\n  ''\n).trim();\n\nconst radicado = 'ARCO-' + new Date().getFullYear() + '-' + Math.floor(100000 + Math.random() * 900000);\nconst slaDate = new Date(Date.now() + 21 * 24 * 60 * 60 * 1000).toISOString();\n\nconst tipoNormalizado = req.tipo_solicitud === 'DESCONOCIDO' ? 'ACTUALIZACION' : String(req.tipo_solicitud || 'RECLAMO').trim();\nconst esCritica = ['SUPRESION', 'REVOCATORIA', 'RECTIFICACION', 'RECTIFICACION_Y_SUPRESION'].some(k => tipoNormalizado.includes(k));\nconst estadoTicket = esCritica ? 'PENDIENTE_REVISION' : 'ABIERTO';\n\nconst resumen = String(req.resumen_solicitud || '').trim();\nconst literalPrevio = String(req.mensaje_original || '').replace(/\\|\\s*$/, '').trim();\n\n// Construir texto literal completo sin perder ni el asunto/cédula ni el cuerpo\nlet detalleLiteral = literalPrevio;\nif (cuerpoDetectado && !literalPrevio.includes(cuerpoDetectado)) {\n  detalleLiteral = literalPrevio\n    ? `${literalPrevio}\\n\\n${cuerpoDetectado}`\n    : cuerpoDetectado;\n}\n\n// Incluir cédula de referencia si existe en el titular o en el texto\nconst cedulaRef = titular.numero_documento || titular.identificacion || titular.cedula || req.numero_documento || '';\nconst encabezadoIdentidad = cedulaRef ? `[Identificación / Cédula (dato fijo): ${cedulaRef}]\\n` : '';\n\nlet notaLegalInterna = encabezadoIdentidad + (\n  detalleLiteral\n    ? `[Detalle textual del titular]:\\n${detalleLiteral}`\n    : (resumen || 'Solicitud de gestión de datos personales')\n);\n\n// Si hay resumen y no contradice el detalle textual, se anexa como apoyo\nif (resumen && detalleLiteral && !detalleLiteral.toLowerCase().includes(resumen.toLowerCase())) {\n  notaLegalInterna += `\\n\\n[Nota de clasificación]: ${resumen}`;\n}\n\nif (esCritica) {\n  notaLegalInterna += '\\n\\n[ESCALAMIENTO HITL: Requiere revisión/aprobación del Líder].';\n}\n\nif (esCritica && titular.tiene_cartera_mora) {\n  notaLegalInterna += '\\n[ALERTA LEY 675: Titular registra cartera en mora. Validar deber legal de conservación antes de aprobar supresión].';\n}\n\nconst mensajeTitular = `Hola ${titular.nombre_completo}. Hemos radicado tu solicitud de *${tipoNormalizado}* para *${titular.nombre_copropiedad}* bajo el número *${radicado}*.\\n\\n` +\n  `• *Estado:* ${esCritica ? 'En revisión de aprobación legal (Supervisión)' : 'Asignada a especialista KPO'}\\n` +\n  `• *Plazo máximo legal (Ley 1581):* 15 días hábiles (hasta el ${new Date(slaDate).toLocaleDateString('es-CO')}).\\n\\n` +\n  `Te notificaremos por este medio una vez ejecutada y auditada tu solicitud.`;\n\nreturn [{\n  json: {\n    radicado,\n    slaDate,\n    fecha_limite_sla: slaDate,\n    copropiedad_id: titular.copropiedad_id,\n    titular_id: titular.titular_id,\n    telefono_solicitante: req.telefono_remitente,\n    es_apoderado: req.es_apoderado,\n    documento_poder_url: req.adjunto_url,\n    tipo_solicitud: tipoNormalizado,\n    descripcion_solicitud: notaLegalInterna,\n    estado: estadoTicket,\n    estado_ticket: estadoTicket,\n    asignado_a: analista.analista_id || null,\n    analista_nombre: analista.analista_nombre || 'Líder de Proyecto',\n    mensaje_whatsapp: mensajeTitular\n  }\n}];"
       },
       "id": "069d1fee-aee1-4aad-bd3a-6a259802efe9",
       "name": "8B. Aplicar Reglas HITL y Ley 675",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        1536,
+        1760,
         256
       ]
     },
     {
       "parameters": {
         "operation": "executeQuery",
-        "query": "WITH nuevo_ticket AS (\n  INSERT INTO tickets_arco (\n    radicado, copropiedad_id, titular_id, telefono_solicitante,\n    es_apoderado, documento_poder_url, identidad_verificada,\n    tipo_solicitud, descripcion_solicitud, estado, asignado_a, fecha_limite_sla,\n    canal_origen, contacto_respuesta\n  ) VALUES (\n    '{{ String($json.radicado || \"\").replace(/'/g, \"''\") }}',\n    '{{ String($json.copropiedad_id || \"\").replace(/'/g, \"''\") }}'::uuid,\n    '{{ String($json.titular_id || \"\").replace(/'/g, \"''\") }}'::uuid,\n    '{{ String($json.telefono_remitente || \"EMAIL\").slice(0, 20).replace(/'/g, \"''\") }}',\n    {{ Boolean($json.es_apoderado) }},\n    {{ $json.documento_poder_url ? \"'\" + String($json.documento_poder_url).replace(/'/g, \"''\") + \"'\" : \"NULL\" }},\n    TRUE,\n    '{{ String($json.tipo_solicitud || \"RECLAMO\").split(\"|\")[0].trim().slice(0, 20).replace(/'/g, \"''\") }}',\n    '{{ String($json.descripcion_solicitud || \"\").replace(/'/g, \"''\") }}',\n    '{{ String($json.estado || \"PENDIENTE_REVISION\").replace(/'/g, \"''\") }}',\n    NULLIF('{{ String($json.asignado_a || \"\").replace(/'/g, \"''\") }}', '')::uuid,\n    COALESCE(NULLIF('{{ String($json.fecha_limite_sla || \"\").replace(/'/g, \"''\") }}', '')::timestamptz, NOW() + INTERVAL '21 days'),\n    '{{ String($json.canal_origen || $('3. Normalizar Datos Entrada').first().json.canal_origen || \"EMAIL\").replace(/'/g, \"''\") }}',\n    '{{ String($json.contacto_respuesta || $('3. Normalizar Datos Entrada').first().json.remitente_contacto || \"\").replace(/'/g, \"''\") }}'\n  ) RETURNING id, contacto_respuesta, canal_origen, radicado\n)\nINSERT INTO auditoria_logs (ticket_id, copropiedad_id, actor_tipo, actor_id, accion, detalle)\nSELECT \n  id,\n  '{{ String($json.copropiedad_id || \"\").replace(/'/g, \"''\") }}'::uuid,\n  'AGENTE_IA',\n  'N8N_AGENT_V1',\n  'CREACION_TICKET_HITL',\n  jsonb_build_object(\n    'radicado', radicado,\n    'tipo', '{{ String($json.tipo_solicitud || \"RECLAMO\").split(\"|\")[0].trim().slice(0, 20).replace(/'/g, \"''\") }}',\n    'estado', '{{ String($json.estado || \"PENDIENTE_REVISION\").replace(/'/g, \"''\") }}',\n    'asignado_a', '{{ String($json.asignado_a || \"\").replace(/'/g, \"''\") }}',\n    'canal_origen', canal_origen,\n    'contacto_respuesta', contacto_respuesta\n  )\nFROM nuevo_ticket\nRETURNING *;",
+        "query": "WITH nuevo_ticket AS (\n  INSERT INTO tickets_arco (\n    radicado, copropiedad_id, titular_id, telefono_solicitante,\n    es_apoderado, documento_poder_url, identidad_verificada,\n    tipo_solicitud, descripcion_solicitud, estado, asignado_a, fecha_limite_sla,\n    canal_origen, contacto_respuesta\n  ) VALUES (\n    '{{ String($json.radicado || \"\").replace(/'/g, \"''\") }}',\n    '{{ String($json.copropiedad_id || \"\").replace(/'/g, \"''\") }}'::uuid,\n    '{{ String($json.titular_id || \"\").replace(/'/g, \"''\") }}'::uuid,\n    '{{ String($json.telefono_remitente || \"EMAIL\").slice(0, 20).replace(/'/g, \"''\") }}',\n    {{ Boolean($json.es_apoderado) }},\n    {{ $json.documento_poder_url ? \"'\" + String($json.documento_poder_url).replace(/'/g, \"''\") + \"'\" : \"NULL\" }},\n    TRUE,\n    '{{ String($json.tipo_solicitud || \"RECLAMO\").split(\"|\")[0].trim().slice(0, 20).replace(/'/g, \"''\") }}',\n    '{{ String($json.descripcion_solicitud || $('3. Normalizar Datos Entrada').first().json.resumen_solicitud || $('3. Normalizar Datos Entrada').first().json.mensaje_original || \"\").replace(/'/g, \"''\") }}',\n    '{{ String($json.estado_ticket || $json.estado || \"PENDIENTE_REVISION\").replace(/'/g, \"''\") }}',\n    NULLIF('{{ String($json.asignado_a || \"\").replace(/'/g, \"''\") }}', '')::uuid,\n    COALESCE(NULLIF('{{ String($json.fecha_limite_sla || $json.slaDate || \"\").replace(/'/g, \"''\") }}', '')::timestamptz, NOW() + INTERVAL '21 days'),\n    '{{ String($json.canal_origen || $('3. Normalizar Datos Entrada').first().json.canal_origen || \"EMAIL\").replace(/'/g, \"''\") }}',\n    '{{ String($json.contacto_respuesta || $('3. Normalizar Datos Entrada').first().json.remitente_contacto || \"\").replace(/'/g, \"''\") }}'\n  ) RETURNING id, contacto_respuesta, canal_origen, radicado, descripcion_solicitud, estado\n)\nINSERT INTO auditoria_logs (ticket_id, copropiedad_id, actor_tipo, actor_id, accion, detalle)\nSELECT \n  id,\n  '{{ String($json.copropiedad_id || \"\").replace(/'/g, \"''\") }}'::uuid,\n  'AGENTE_IA',\n  'N8N_AGENT_V1',\n  'CREACION_TICKET_HITL',\n  jsonb_build_object(\n    'radicado', radicado,\n    'tipo', '{{ String($json.tipo_solicitud || \"RECLAMO\").split(\"|\")[0].trim().slice(0, 20).replace(/'/g, \"''\") }}',\n    'estado', estado,\n    'asignado_a', '{{ String($json.asignado_a || \"\").replace(/'/g, \"''\") }}',\n    'canal_origen', canal_origen,\n    'contacto_respuesta', contacto_respuesta,\n    'descripcion_solicitud', descripcion_solicitud\n  )\nFROM nuevo_ticket\nRETURNING *;",
         "options": {
           "queryReplacement": "='{{ String($json.tipo_solicitud || \"RECLAMO\").split(\"|\")[0].trim().slice(0, 20).replace(/'/g, \"''\") }}'"
         }
@@ -230,7 +230,7 @@
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.5,
       "position": [
-        1728,
+        1952,
         208
       ],
       "credentials": {
@@ -246,13 +246,13 @@
         "url": "http://host.docker.internal:11434/api/generate",
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={\n  \"model\": \"qwen2.5:14b\",\n  \"stream\": false,\n  \"format\": \"json\",\n  \"prompt\": {{ JSON.stringify(\"Eres un clasificador estricto de solicitudes de Habeas Data (Ley 1581 de 2012) para Propiedad Horizontal en Colombia. Analiza el mensaje y devuelve ÚNICAMENTE un JSON válido con: {\\\"tipo_solicitud\\\": \\\"CONSULTA | ACTUALIZACION | RECTIFICACION | SUPRESION | REVOCATORIA | DESCONOCIDO\\\", \\\"numero_documento\\\": \\\"solo digitos o null\\\", \\\"copropiedad_mencionada\\\": \\\"nombre/NIT o null\\\", \\\"es_apoderado\\\": false, \\\"resumen_solicitud\\\": \\\"resumen en 1 frase\\\"}. Mensaje: \" + ($json.mensaje_texto || $('Webhook').first().json.body.entry[0].changes[0].value.messages[0].text.body)) }}\n}",
+        "jsonBody": "={\n  \"model\": \"qwen2.5:14b\",\n  \"stream\": false,\n  \"format\": \"json\",\n  \"options\": {\n    \"temperature\": 0\n  },\n  \"prompt\": {{ JSON.stringify(\"Eres un clasificador estricto de solicitudes de Habeas Data (Ley 1581 de 2012) para Propiedad Horizontal en Colombia. Analiza el mensaje y devuelve ÚNICAMENTE un JSON válido con: {\\\"tipo_solicitud\\\": \\\"CONSULTA | ACTUALIZACION | RECTIFICACION | SUPRESION | REVOCATORIA | DESCONOCIDO\\\", \\\"numero_documento\\\": \\\"solo digitos del documento de identidad (dato fijo ancla) o null\\\", \\\"copropiedad_mencionada\\\": \\\"nombre/NIT o null\\\", \\\"es_apoderado\\\": false, \\\"resumen_solicitud\\\": \\\"resumen exacto en 1 frase conservando los datos concretos mencionados (celulares, placas, correos, apartamentos) SIN inventar ni cambiar 'celular' por 'correo'\\\"}. Reglas: 1) No asumas ni inventes campos que no estén escritos en el cuerpo del mensaje. 2) Si el cuerpo dice 'celular', escribe 'celular', nunca 'correo'. 3) Incluye literalmente números de teléfono, placas o datos a modificar. Mensaje: \" + ($json.mensaje_texto || $json.text || $json.textPlain || $('Webhook').first().json.body.entry[0].changes[0].value.messages[0].text.body)) }}\n}",
         "options": {}
       },
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.5,
       "position": [
-        256,
+        480,
         288
       ],
       "id": "cd21bef2-ea6f-4dfc-81c4-437640c4147b",
@@ -276,7 +276,7 @@
     {
       "parameters": {
         "httpMethod": "POST",
-        "path": "24896c07-6c59-46cf-89ae-f402034759eb",
+        "path": "a4734d46-6577-4351-ac3f-3149630149d9",
         "options": {}
       },
       "type": "n8n-nodes-base.webhook",
@@ -331,13 +331,13 @@
         "genericAuthType": "httpHeaderAuth",
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{\n  JSON.stringify({\n    messaging_product: \"whatsapp\",\n    to: $('3. Normalizar Datos Entrada').first().json.telefono_remitente,\n    type: \"text\",\n    text: {\n      body: $json.mensaje_whatsapp || \"🔒 *Verificación de Identidad Fallida (Ley 1581 de 2012)*\\n\\nPor seguridad y protección de datos personales, no podemos procesar tu solicitud porque el número de WhatsApp remitente no coincide con el registrado para el documento indicado en la copropiedad.\\n\\nPor favor comunícate con la administración para actualizar tu canal autorizado.\"\n    }\n  })\n}}",
+        "jsonBody": "={{\n  JSON.stringify({\n    messaging_product: \"whatsapp\",\n    to: $('3. Normalizar Datos Entrada').first().json.telefono_remitente,\n    type: \"text\",\n    text: {\n      body: $('7A. Armar Respuesta Auditada Consulta').first().json.mensaje_whatsapp \n            || $('7A. Armar Respuesta Auditada Consulta').first().json.respuesta_final\n    }\n  })\n}}",
         "options": {}
       },
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.5,
       "position": [
-        1904,
+        2128,
         -128
       ],
       "id": "47f647b3-0383-428b-bc2e-3b82086210e4",
@@ -357,13 +357,13 @@
         "genericAuthType": "httpHeaderAuth",
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{\n  JSON.stringify({\n    messaging_product: \"whatsapp\",\n    to: $('3. Normalizar Datos Entrada').first().json.telefono_remitente,\n    type: \"text\",\n    text: {\n      body: $json.mensaje_whatsapp || \"🔒 *Verificación de Identidad Fallida (Ley 1581 de 2012)*\\n\\nPor seguridad y protección de datos personales, no podemos procesar tu solicitud porque el número de WhatsApp remitente no coincide con el registrado para el documento indicado en la copropiedad.\\n\\nPor favor comunícate con la administración para actualizar tu canal autorizado.\"\n    }\n  })\n}}",
+        "jsonBody": "={{\n  JSON.stringify({\n    messaging_product: \"whatsapp\",\n    to: $('3. Normalizar Datos Entrada').first().json.telefono_remitente,\n    type: \"text\",\n    text: {\n      body: $('8B. Aplicar Reglas HITL y Ley 675').first().json.mensaje_whatsapp \n            || `✅ *Acuse de Recibo – Solicitud ARCO (Ley 1581 de 2012)*\\n\\nHemos radicado tu solicitud con el número *${$('9B. Crear Ticket y Log Inmutable').first().json.detalle.radicado}*. Te notificaremos por este canal dentro del término legal.`\n    }\n  })\n}}",
         "options": {}
       },
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.5,
       "position": [
-        2160,
+        2384,
         128
       ],
       "id": "fbcc74a0-132f-4237-a6d2-00569d8fc8f2",
@@ -389,7 +389,7 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.5,
       "position": [
-        1712,
+        1936,
         464
       ],
       "id": "bf6253a1-6822-46f2-8083-89778f8c71a1",
@@ -520,7 +520,7 @@
                 },
                 "conditions": [
                   {
-                    "leftValue": "{{ $('3. Normalizar Datos Entrada').first().json.canal_origen }}",
+                    "leftValue": "={{ $('3. Normalizar Datos Entrada').first().json.canal_origen }}",
                     "rightValue": "WHATSAPP",
                     "operator": {
                       "type": "string",
@@ -585,32 +585,11 @@
       "type": "n8n-nodes-base.switch",
       "typeVersion": 3.5,
       "position": [
-        1712,
+        1936,
         -32
       ],
       "id": "880f9e61-5522-40d8-a8d7-8ef23a8ec0fd",
       "name": "Switch"
-    },
-    {
-      "parameters": {
-        "options": {
-          "trackLastMessageId": true
-        }
-      },
-      "type": "n8n-nodes-base.emailReadImap",
-      "typeVersion": 2.2,
-      "position": [
-        -32,
-        704
-      ],
-      "id": "3c150aad-d6ee-48f3-b723-9892e135b5d5",
-      "name": "Email_Trigger_IMAP",
-      "credentials": {
-        "imap": {
-          "id": "oyZ5qqLjhnaclAmZ",
-          "name": "IMAP account"
-        }
-      }
     },
     {
       "parameters": {
@@ -631,7 +610,7 @@
             {
               "id": "09c6cbd1-9e84-4b0b-8dc7-41ec6657b360",
               "name": "mensaje_texto",
-              "value": "={{ ($json.subject || '') + \" | \" + ($json.text || $json.html?.replace(/<[^>]*>/g, ' ') || '') }}",
+              "value": "={{ ($json.textPlain || ($json.textHtml || '').replace(/<[^>]*>/g, ' ').replace(/\\s+/g, ' ').trim() || $json.subject || '').trim() }}",
               "type": "string"
             }
           ]
@@ -641,15 +620,15 @@
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.5,
       "position": [
-        144,
-        688
+        288,
+        624
       ],
       "id": "de714c77-a92a-4cba-9e97-516ea85ecc0c",
       "name": "Normalizar_Email"
     },
     {
       "parameters": {
-        "fromEmail": "hge1232009@gmail.com",
+        "fromEmail": "conjuntopinos2026@gmail.com",
         "toEmail": "={{ $json.detalle.contacto_respuesta }}",
         "subject": "=Respuesta Consulta Habeas Data - Radicado {{ $json.detalle.radicado }}",
         "emailFormat": "text",
@@ -659,7 +638,7 @@
       "type": "n8n-nodes-base.emailSend",
       "typeVersion": 2.1,
       "position": [
-        1920,
+        2144,
         32
       ],
       "id": "122a6326-d28b-49d3-ad08-f3e683dd86f5",
@@ -667,14 +646,14 @@
       "webhookId": "8bda2302-c5a4-4f43-bf6e-79db8e951f5e",
       "credentials": {
         "smtp": {
-          "id": "2mbXM0U6LxlkKZsm",
-          "name": "SMTP account"
+          "id": "RFd7kDBoCrmGWbRu",
+          "name": "SMTP account 2"
         }
       }
     },
     {
       "parameters": {
-        "fromEmail": "hge1232009@gmail.com",
+        "fromEmail": "conjuntopinos2026@gmail.com",
         "toEmail": "={{ $('3. Normalizar Datos Entrada').first().json.remitente_contacto }}",
         "subject": "=Verificación de Identidad Requerida - Solicitud Habeas Data",
         "emailFormat": "text",
@@ -684,7 +663,7 @@
       "type": "n8n-nodes-base.emailSend",
       "typeVersion": 2.1,
       "position": [
-        1664,
+        1888,
         656
       ],
       "id": "228d5afc-a071-4242-9f4b-c1bf90e74f83",
@@ -692,14 +671,14 @@
       "webhookId": "8bda2302-c5a4-4f43-bf6e-79db8e951f5e",
       "credentials": {
         "smtp": {
-          "id": "2mbXM0U6LxlkKZsm",
-          "name": "SMTP account"
+          "id": "RFd7kDBoCrmGWbRu",
+          "name": "SMTP account 2"
         }
       }
     },
     {
       "parameters": {
-        "fromEmail": "hge1232009@gmail.com",
+        "fromEmail": "conjuntopinos2026@gmail.com",
         "toEmail": "={{ $('3. Normalizar Datos Entrada').first().json.remitente_contacto }}",
         "subject": "=Acuse de Recibo Solicitud Habeas Data - Radicado {{ $json.detalle.radicado }}",
         "emailFormat": "text",
@@ -709,7 +688,7 @@
       "type": "n8n-nodes-base.emailSend",
       "typeVersion": 2.1,
       "position": [
-        2112,
+        2336,
         384
       ],
       "id": "91394f40-4e3e-42eb-96d7-24d9c9ac912b",
@@ -717,8 +696,8 @@
       "webhookId": "8bda2302-c5a4-4f43-bf6e-79db8e951f5e",
       "credentials": {
         "smtp": {
-          "id": "2mbXM0U6LxlkKZsm",
-          "name": "SMTP account"
+          "id": "RFd7kDBoCrmGWbRu",
+          "name": "SMTP account 2"
         }
       }
     },
@@ -801,7 +780,7 @@
       "type": "n8n-nodes-base.switch",
       "typeVersion": 3.5,
       "position": [
-        1440,
+        1664,
         464
       ],
       "id": "9429b91a-b8d7-49a8-b55c-8dfa01bd255c",
@@ -821,7 +800,7 @@
                 },
                 "conditions": [
                   {
-                    "leftValue": "{{ $('3. Normalizar Datos Entrada').first().json.canal_origen }}",
+                    "leftValue": "={{ $('3. Normalizar Datos Entrada').first().json.canal_origen }}",
                     "rightValue": "WHATSAPP",
                     "operator": {
                       "type": "string",
@@ -886,11 +865,90 @@
       "type": "n8n-nodes-base.switch",
       "typeVersion": 3.5,
       "position": [
-        1888,
+        2112,
         208
       ],
       "id": "84af9869-d891-47f2-939e-c436f9a21c9f",
       "name": "Switch1"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "18ad638f-27e2-4f31-b88f-4ff37d2e2e3d",
+              "leftValue": "={{ JSON.stringify($json.from || \"\").toLowerCase() }}",
+              "rightValue": "conjuntopinos2026@gmail.com",
+              "operator": {
+                "type": "string",
+                "operation": "notContains"
+              }
+            },
+            {
+              "id": "b4cd8d8e-4d93-470b-b5b3-79648c97a43a",
+              "leftValue": "={{ JSON.stringify($json.from || \"\").toLowerCase() }}",
+              "rightValue": "mailer-daemon",
+              "operator": {
+                "type": "string",
+                "operation": "notContains"
+              }
+            },
+            {
+              "id": "3c866c09-b96b-4204-9a40-5deb0aec2683",
+              "leftValue": "={{ String($json.subject || \"\").toLowerCase() }}",
+              "rightValue": "Verificación de Identidad Fallida",
+              "operator": {
+                "type": "string",
+                "operation": "notContains"
+              }
+            },
+            {
+              "id": "e0c31a62-b1c3-46d8-a76c-e57f17e670e7",
+              "leftValue": "={{ String($json.subject || \"\").toLowerCase() }}",
+              "rightValue": "acuse de recibo",
+              "operator": {
+                "type": "string",
+                "operation": "notContains"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        160,
+        816
+      ],
+      "id": "c3d9dc77-7013-4b56-9e1b-603fe2dc7e51",
+      "name": "If1"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.emailReadImap",
+      "typeVersion": 2.2,
+      "position": [
+        -112,
+        768
+      ],
+      "id": "2b086767-44a1-40a6-8330-4302e765ef47",
+      "name": "Email_Trigger_IMAP",
+      "credentials": {
+        "imap": {
+          "id": "CkK9r2bAXRjme2xB",
+          "name": "IMAP account 2"
+        }
+      }
     }
   ],
   "pinData": {},
@@ -1119,17 +1177,6 @@
         ]
       ]
     },
-    "Email_Trigger_IMAP": {
-      "main": [
-        [
-          {
-            "node": "Normalizar_Email",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
     "Normalizar_Email": {
       "main": [
         [
@@ -1176,6 +1223,28 @@
           }
         ]
       ]
+    },
+    "If1": {
+      "main": [
+        [
+          {
+            "node": "Normalizar_Email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Email_Trigger_IMAP": {
+      "main": [
+        [
+          {
+            "node": "If1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     }
   },
   "active": true,
@@ -1183,7 +1252,7 @@
     "executionOrder": "v1",
     "binaryMode": "separate"
   },
-  "versionId": "7c1a1c89-d8d0-4ed3-89e5-1afcea9bb65c",
+  "versionId": "6ccaef73-7996-414d-b831-ac97454f2d06",
   "meta": {
     "templateCredsSetupCompleted": true,
     "instanceId": "a2e4b1c353f20eeaa41f2fd1daeef118c11f739b88c37d22c70965e72dbaa909"

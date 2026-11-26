@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="es">
 <head>
   <meta charset="UTF-8" />
@@ -192,6 +192,7 @@
     }
 
     .btn:hover { background: #334155; }
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
 
     .btn-active {
       background: var(--emerald-bg);
@@ -272,7 +273,6 @@
     .ticket-desc { font-size: 13px; color: #cbd5e1; margin-bottom: 4px; }
     .ticket-contact { font-size: 11px; color: var(--text-dim); font-family: monospace; }
 
-    /* Cuadros de contexto superior en Despacho */
     .peticion-box {
       background: var(--bg-input);
       border: 1px solid var(--border);
@@ -297,6 +297,19 @@
       border-radius: 10px;
       padding: 12px;
       margin-bottom: 14px;
+    }
+
+    .db-action-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .db-hint {
+      font-size: 11px;
+      color: var(--text-muted);
     }
 
     .peticion-header {
@@ -421,7 +434,91 @@
       gap: 10px;
       margin-top: 16px;
     }
-  </style>
+    /* === AJUSTE DE PROPORCIÓN UI: KPI DELGADOS + DESPACHO AMPLIO === */
+  .container, .main-container, .wrapper {
+    max-width: 1560px !important;
+    width: 96% !important;
+  }
+  .stats-grid, .kpi-grid, .metrics-grid {
+    gap: 12px !important;
+    margin-bottom: 14px !important;
+  }
+  .stat-card, .kpi-card, .metric-card {
+    padding: 10px 16px !important;
+    min-height: unset !important;
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: center !important;
+  }
+  .stat-card h3, .kpi-card h3, .stat-title, .kpi-title {
+    font-size: 0.72rem !important;
+    margin-bottom: 2px !important;
+  }
+  .stat-value, .kpi-value, .stat-number {
+    font-size: 1.45rem !important;
+    line-height: 1.15 !important;
+    margin: 2px 0 !important;
+  }
+  .stat-sub, .kpi-sub, .stat-desc {
+    font-size: 0.72rem !important;
+    margin-top: 0 !important;
+  }
+  .main-grid, .workspace-grid, .content-grid {
+    grid-template-columns: 0.82fr 1.38fr !important;
+    gap: 18px !important;
+    align-items: stretch !important;
+  }
+  #peticionCompleta, .peticion-box, #fichaTitular, .ficha-box {
+    max-height: 210px !important;
+    min-height: 110px !important;
+    overflow-y: auto !important;
+  }
+  #respuestaTexto, textarea[name="respuesta"], textarea {
+    min-height: 165px !important;
+  }
+  /* === AJUSTE DE PROPORCIÓN UI: KPI DELGADOS + DESPACHO AMPLIO === */
+  .container, .main-container, .wrapper {
+    max-width: 1560px !important;
+    width: 96% !important;
+  }
+  .stats-grid, .kpi-grid, .metrics-grid {
+    gap: 12px !important;
+    margin-bottom: 14px !important;
+  }
+  .stat-card, .kpi-card, .metric-card {
+    padding: 10px 16px !important;
+    min-height: unset !important;
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: center !important;
+  }
+  .stat-card h3, .kpi-card h3, .stat-title, .kpi-title {
+    font-size: 0.72rem !important;
+    margin-bottom: 2px !important;
+  }
+  .stat-value, .kpi-value, .stat-number {
+    font-size: 1.45rem !important;
+    line-height: 1.15 !important;
+    margin: 2px 0 !important;
+  }
+  .stat-sub, .kpi-sub, .stat-desc {
+    font-size: 0.72rem !important;
+    margin-top: 0 !important;
+  }
+  .main-grid, .workspace-grid, .content-grid {
+    grid-template-columns: 0.82fr 1.38fr !important;
+    gap: 18px !important;
+    align-items: stretch !important;
+  }
+  #peticionCompleta, .peticion-box, #fichaTitular, .ficha-box {
+    max-height: 210px !important;
+    min-height: 110px !important;
+    overflow-y: auto !important;
+  }
+  #respuestaTexto, textarea[name="respuesta"], textarea {
+    min-height: 165px !important;
+  }
+</style>
 </head>
 <body>
 
@@ -442,7 +539,10 @@
         </div>
         <div class="pill-input">
           <div class="dot"></div>
-          <input id="webhookUrl" type="text" value="http://localhost:6789/webhook/arco/resolver-ticket" style="width: 310px; color: #cbd5e1;" />
+          <input id="webhookUrl" type="text"
+            value="http://localhost:5678/webhook/arco/resolver-ticket"
+            onchange="guardarWebhookLocal(this.value)"
+            style="width: 340px; color: #cbd5e1;" />
         </div>
       </div>
     </div>
@@ -473,8 +573,8 @@
           <div class="kpi-sub" style="margin-top:6px;">Consulta en tiempo real la tabla <code>tickets_arco</code>:</div>
         </div>
         <div style="display:flex; gap:8px; margin-top:12px;">
-          <button class="btn btn-active" style="flex:1;" onclick="cargarBandejaDesdeDB()">↻ Actualizar</button>
-          <button class="btn" style="flex:1;" onclick="abrirModalNuevoTicket()">+ Manual</button>
+          <button type="button" class="btn btn-active" style="flex:1;" onclick="cargarBandejaDesdeDB()">↻ Actualizar</button>
+          <button type="button" class="btn" style="flex:1;" onclick="abrirModalNuevoTicket()">+ Manual</button>
         </div>
       </div>
     </section>
@@ -490,9 +590,9 @@
             <div class="panel-subtitle">Ordenados por vencimiento de término legal (10/15 días hábiles)</div>
           </div>
           <div class="filter-group">
-            <button onclick="filtrarTickets('TODOS')" id="btn-TODOS" class="btn btn-active">Todos</button>
-            <button onclick="filtrarTickets('PENDIENTE_REVISION')" id="btn-PENDIENTE_REVISION" class="btn">Pendientes</button>
-            <button onclick="filtrarTickets('RESUELTO')" id="btn-RESUELTO" class="btn">Cerrados</button>
+            <button type="button" onclick="filtrarTickets('TODOS')" id="btn-TODOS" class="btn btn-active">Todos</button>
+            <button type="button" onclick="filtrarTickets('PENDIENTE_REVISION')" id="btn-PENDIENTE_REVISION" class="btn">Pendientes</button>
+            <button type="button" onclick="filtrarTickets('RESUELTO')" id="btn-RESUELTO" class="btn">Cerrados</button>
           </div>
         </div>
 
@@ -570,12 +670,36 @@
               <option value="RECTIFICAR_DATOS">Editar / Rectificar datos del titular (Art. 15)</option>
               <option value="SUPRIMIR_SECUNDARIOS">Suprimir datos secundarios (Biometría / Difusión)</option>
               <option value="REVOCAR_AUTORIZACION">Revocar autorización de comunicaciones (Ley 675 conserva básicos)</option>
+              <option value="SUPRIMIR_TITULAR">Eliminar / suprimir registro del titular (cuando proceda)</option>
             </select>
 
             <div id="camposEdicionTitular" style="display:none; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px;">
-              <input id="editTelefono" type="text" placeholder="Nuevo teléfono (opcional)" />
+              <input id="editTelefono" type="text" placeholder="Nuevo teléfono / WhatsApp (ej. 573158429011)" />
               <input id="editPlaca" type="text" placeholder="Nueva placa ej. XYZ-987 (opcional)" />
               <input id="editCorreo" type="text" placeholder="Nuevo correo (opcional)" style="grid-column: span 2;" />
+            </div>
+
+            <div class="db-action-footer">
+              <span class="db-hint">Aplica en BD y refresca la ficha antes del cierre</span>
+              <button type="button" id="btnAplicarBD" class="btn btn-active" onclick="aplicarCambioEnBD()">
+                Aplicar cambio en BD
+              </button>
+            </div>
+          </div>
+
+          <!-- Canal de Notificación y Número WhatsApp Destino -->
+          <div class="form-row form-group">
+            <div>
+              <label>Canal de Notificación al Cierre</label>
+              <select id="selectCanalNotif">
+                <option value="AUTO">AUTO (Canal de origen del ticket)</option>
+                <option value="WHATSAPP">WHATSAPP (Meta Cloud API)</option>
+                <option value="EMAIL">EMAIL (Correo electrónico)</option>
+              </select>
+            </div>
+            <div>
+              <label>Número WhatsApp Destino (57...)</label>
+              <input id="inputWhatsappDestino" type="text" placeholder="Ej: 573106999971" />
             </div>
           </div>
 
@@ -631,20 +755,63 @@
     let ticketSeleccionado = null;
     let filtroActual = 'TODOS';
 
+    const STORAGE_KEY_WEBHOOK = 'arco_hitl_webhook_url_v2';
+    const DEFAULT_WEBHOOK_URL = 'http://localhost:5678/webhook/arco/resolver-ticket';
+    const ESTADOS_PENDIENTES = ['PENDIENTE', 'PENDIENTE_REVISION', 'EN_REVISION', 'ABIERTO'];
+    const ESTADOS_CERRADOS = ['RESUELTO', 'RECHAZADO', 'RECHAZADO_LEGAL', 'CERRADO'];
+
     const plantillas = {
       supresion: 'Confirmamos que, en cumplimiento del artículo 15 de la Ley 1581 de 2012, hemos procedido con la supresión definitiva y revocatoria de autorización de sus datos personales en nuestras bases de datos de comunicaciones.',
       rectificacion: 'Le informamos que su solicitud de rectificación y actualización de datos ha sido ejecutada exitosamente en los registros administrativos y de control de acceso de la copropiedad.',
       excepcion_ph: 'De conformidad con la Ley 675 de 2001 y el artículo 10 de la Ley 1581 de 2012, no es procedente la supresión total de los datos básicos de identificación y coeficiente mientras persista su calidad de propietario/residente, por tratarse de un deber legal de la administración.'
     };
 
+    function limpiarUrlWebhook(url) {
+      const limpia = String(url || '').replace(/["']/g, '').trim();
+      return limpia.startsWith('http') ? limpia : DEFAULT_WEBHOOK_URL;
+    }
+
+    (function inicializarConfiguracion() {
+      localStorage.removeItem('arco_hitl_webhook_url');
+      const guardada = localStorage.getItem(STORAGE_KEY_WEBHOOK);
+      const urlFinal = limpiarUrlWebhook(guardada || document.getElementById('webhookUrl').value);
+      document.getElementById('webhookUrl').value = urlFinal;
+      localStorage.setItem(STORAGE_KEY_WEBHOOK, urlFinal);
+    })();
+
+    function guardarWebhookLocal(url) {
+      const limpia = limpiarUrlWebhook(url);
+      document.getElementById('webhookUrl').value = limpia;
+      localStorage.setItem(STORAGE_KEY_WEBHOOK, limpia);
+    }
+
+    function normalizarEstado(estado) {
+      return String(estado || '').trim().toUpperCase();
+    }
+
+    function esPendiente(estado) {
+      return ESTADOS_PENDIENTES.includes(normalizarEstado(estado));
+    }
+
+    function esCerrado(estado) {
+      return ESTADOS_CERRADOS.includes(normalizarEstado(estado));
+    }
+
     function getBaseWebhookUrl() {
-      const resolverUrl = document.getElementById('webhookUrl').value.trim();
+      const resolverUrl = limpiarUrlWebhook(document.getElementById('webhookUrl').value);
       return resolverUrl.replace(/\/resolver-ticket\/?$/, '');
     }
 
     function toggleCamposEdicion(valor) {
       const box = document.getElementById('camposEdicionTitular');
       box.style.display = valor === 'RECTIFICAR_DATOS' ? 'grid' : 'none';
+    }
+
+    function normalizarWhatsappCO(raw) {
+      const digitos = String(raw || '').replace(/\D/g, '');
+      if (!digitos) return '';
+      if (digitos.length === 10) return '57' + digitos;
+      return digitos;
     }
 
     async function cargarBandejaDesdeDB() {
@@ -656,7 +823,9 @@
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const data = await res.json();
 
-        tickets = Array.isArray(data) ? data.map(row => ({
+        const listaCruda = Array.isArray(data) ? data : (Array.isArray(data?.tickets) ? data.tickets : []);
+
+        tickets = listaCruda.map(row => ({
           radicado: row.radicado,
           tipo_solicitud: row.tipo_solicitud || 'ARCO',
           canal_origen: row.canal_origen || 'EMAIL',
@@ -664,14 +833,21 @@
           descripcion: row.descripcion || 'Solicitud registrada en base de datos',
           peticion_completa: row.peticion_completa || row.descripcion || 'Sin detalle adicional.',
           datos_titular: row.datos_titular || null,
-          estado: row.estado,
+          estado: normalizarEstado(row.estado),
           horas_restantes: Number(row.horas_restantes ?? 0),
           semaforo_sla: row.semaforo_sla || 'EN_TIEMPO'
-        })) : [];
+        }));
+
+        tickets.sort((a, b) => {
+          const pendA = esPendiente(a.estado) ? 0 : 1;
+          const pendB = esPendiente(b.estado) ? 0 : 1;
+          if (pendA !== pendB) return pendA - pendB;
+          return a.horas_restantes - b.horas_restantes;
+        });
 
         renderTickets();
       } catch (err) {
-        contenedor.innerHTML = `<div style="padding:24px; text-align:center; color:#fda4af; font-size:12px;">No se pudo conectar con <code>/pendientes</code> (${err.message}). Verifica que <b>Agente_ARCO_Bandeja_GET</b> esté publicado.</div>`;
+        contenedor.innerHTML = `<div style="padding:24px; text-align:center; color:#fda4af; font-size:12px;">No se pudo conectar con <code>/pendientes</code> (${err.message}). Verifica que <b>Agente_ARCO_Bandeja_GET</b> esté publicado y el túnel activo.</div>`;
       }
     }
 
@@ -688,9 +864,9 @@
     }
 
     function actualizarKPIs() {
-      const pendientes = tickets.filter(t => t.estado === 'PENDIENTE_REVISION' || t.estado === 'EN_REVISION');
+      const pendientes = tickets.filter(t => esPendiente(t.estado));
       const criticos = pendientes.filter(t => t.semaforo_sla === 'CRITICO_48H' || t.semaforo_sla === 'VENCIDO');
-      const resueltos = tickets.filter(t => t.estado === 'RESUELTO' || t.estado === 'RECHAZADO');
+      const resueltos = tickets.filter(t => esCerrado(t.estado));
 
       document.getElementById('kpiPendientes').textContent = pendientes.length;
       document.getElementById('kpiCriticos').textContent = criticos.length;
@@ -702,8 +878,8 @@
       const contenedor = document.getElementById('listaTickets');
       const filtrados = tickets.filter(t => {
         if (filtroActual === 'TODOS') return true;
-        if (filtroActual === 'PENDIENTE_REVISION') return t.estado === 'PENDIENTE_REVISION' || t.estado === 'EN_REVISION';
-        return t.estado === 'RESUELTO' || t.estado === 'RECHAZADO';
+        if (filtroActual === 'PENDIENTE_REVISION') return esPendiente(t.estado);
+        return esCerrado(t.estado);
       });
 
       if (filtrados.length === 0) {
@@ -712,7 +888,7 @@
       }
 
       contenedor.innerHTML = filtrados.map(t => {
-        const esCerrado = t.estado === 'RESUELTO' || t.estado === 'RECHAZADO';
+        const cerrado = esCerrado(t.estado);
         return `
           <div class="ticket-item" onclick="seleccionarTicket('${t.radicado}')">
             <div>
@@ -720,15 +896,15 @@
                 <span class="radicado-code">${t.radicado}</span>
                 <span class="badge badge-neutral">${t.tipo_solicitud}</span>
                 <span class="badge badge-neutral">${t.canal_origen}</span>
-                ${esCerrado
+                ${cerrado
                   ? `<span class="badge badge-done">${t.estado}</span>`
                   : badgeSemaforo(t.semaforo_sla, t.horas_restantes)}
               </div>
               <div class="ticket-desc">${t.descripcion}</div>
               <div class="ticket-contact">Titular: ${t.contacto_respuesta}</div>
             </div>
-            <button type="button" class="btn ${esCerrado ? '' : 'btn-active'}">
-              ${esCerrado ? 'Auditar' : 'Gestionar →'}
+            <button type="button" class="btn ${cerrado ? '' : 'btn-active'}">
+              ${cerrado ? 'Auditar' : 'Gestionar →'}
             </button>
           </div>
         `;
@@ -739,7 +915,7 @@
       filtroActual = estado;
       ['TODOS', 'PENDIENTE_REVISION', 'RESUELTO'].forEach(id => {
         const btn = document.getElementById(`btn-${id}`);
-        btn.className = id === estado ? 'btn btn-active' : 'btn';
+        if (btn) btn.className = id === estado ? 'btn btn-active' : 'btn';
       });
       renderTickets();
     }
@@ -788,6 +964,25 @@
       };
     }
 
+    function renderFichaTitular(t) {
+      const visorDatos = document.getElementById('contenidoDatosTitular');
+      if (!t || !t.datos_titular) {
+        visorDatos.textContent = t
+          ? 'El registro del titular fue eliminado o no tiene atributos adicionales en la tabla titulares.'
+          : 'Selecciona un ticket para inspeccionar los datos almacenados del titular.';
+        return;
+      }
+
+      const info = obtenerCamposTitular(t.datos_titular, t.contacto_respuesta);
+      visorDatos.textContent =
+        `• Titular: ${info.nombre} (${info.tipoDoc} ${info.numDoc})\n` +
+        `• Inmueble / Calidad: ${info.unidad} · ${info.calidad}\n` +
+        `• Correos: ${info.correoPrincipal} (Notif: ${info.correoNotif}) | Tel: ${info.telefono}\n` +
+        `• Operativo: Placa ${info.placa} | Biometría: ${info.biometria}\n` +
+        `• Cartera: ${info.cartera} | Saldo Adeudado: ${info.saldo}\n` +
+        `• Estado / Registro: ${info.estado} (${info.fechaRegistro})`;
+    }
+
     function seleccionarTicket(radicado) {
       const t = tickets.find(x => x.radicado === radicado);
       if (!t) return;
@@ -796,23 +991,19 @@
       document.getElementById('textoPeticionCompleta').textContent = t.peticion_completa;
       document.getElementById('metaTitularSeleccionado').textContent = `${t.tipo_solicitud} · ${t.contacto_respuesta}`;
 
-      const visorDatos = document.getElementById('contenidoDatosTitular');
-      if (t.datos_titular) {
-        const info = obtenerCamposTitular(t.datos_titular, t.contacto_respuesta);
-        visorDatos.textContent =
-          `• Titular: ${info.nombre} (${info.tipoDoc} ${info.numDoc})\n` +
-          `• Inmueble / Calidad: ${info.unidad} · ${info.calidad}\n` +
-          `• Correos: ${info.correoPrincipal} (Notif: ${info.correoNotif}) | Tel: ${info.telefono}\n` +
-          `• Operativo: Placa ${info.placa} | Biometría: ${info.biometria}\n` +
-          `• Cartera: ${info.cartera} | Saldo Adeudado: ${info.saldo}\n` +
-          `• Estado / Registro: ${info.estado} (${info.fechaRegistro})`;
-      } else {
-        visorDatos.textContent = 'No se encontraron atributos adicionales vinculados en la tabla titulares.';
-      }
+      const infoTitular = t.datos_titular ? obtenerCamposTitular(t.datos_titular, t.contacto_respuesta) : null;
+      const telDetectado = (infoTitular && infoTitular.telefono && infoTitular.telefono !== 'N/D')
+        ? normalizarWhatsappCO(infoTitular.telefono)
+        : (/^\d{10,13}$/.test(String(t.contacto_respuesta || '').replace(/\D/g, ''))
+            ? normalizarWhatsappCO(t.contacto_respuesta)
+            : '');
+      document.getElementById('inputWhatsappDestino').value = telDetectado;
+
+      renderFichaTitular(t);
 
       const badge = document.getElementById('badgeEstadoSeleccionado');
       badge.textContent = t.estado;
-      badge.className = (t.estado === 'PENDIENTE_REVISION' || t.estado === 'EN_REVISION') ? 'badge badge-warn' : 'badge badge-done';
+      badge.className = esPendiente(t.estado) ? 'badge badge-warn' : 'badge badge-done';
     }
 
     function insertarExtractoDatos() {
@@ -837,26 +1028,121 @@
       document.getElementById('inputRespuesta').value = texto;
     }
 
+    async function aplicarCambioEnBD() {
+      const btnBD = document.getElementById('btnAplicarBD');
+      const box = document.getElementById('boxResultado');
+      const radicado = document.getElementById('inputRadicado').value.trim();
+      const accionBD = document.getElementById('selectAccionBD').value;
+
+      if (!radicado) {
+        alert('Selecciona o ingresa un radicado antes de aplicar cambios en la base de datos.');
+        return;
+      }
+      if (accionBD === 'NINGUNA') {
+        alert('Selecciona una acción sobre titulares antes de pulsar "Aplicar cambio en BD".');
+        return;
+      }
+
+      const webhookUrl = limpiarUrlWebhook(document.getElementById('webhookUrl').value);
+      guardarWebhookLocal(webhookUrl);
+
+      const telNormalizado = normalizarWhatsappCO(document.getElementById('editTelefono').value.trim());
+      const waDestino = normalizarWhatsappCO(document.getElementById('inputWhatsappDestino').value.trim()) || telNormalizado;
+
+      const payloadBD = {
+        modo_operacion: 'APLICAR_BD_TITULAR',
+        radicado,
+        canal_origen: ticketSeleccionado?.canal_origen || 'WHATSAPP',
+        canal_notificacion: document.getElementById('selectCanalNotif').value,
+        contacto_respuesta: ticketSeleccionado?.contacto_respuesta || '',
+        whatsapp_destino: waDestino,
+        analista_id: document.getElementById('analistaId').value.trim(),
+        actor_tipo: document.getElementById('selectActorTipo').value,
+        accion_bd: accionBD,
+        nuevo_telefono: telNormalizado,
+        nueva_placa: document.getElementById('editPlaca').value.trim().toUpperCase(),
+        nuevo_correo: document.getElementById('editCorreo').value.trim()
+      };
+
+      btnBD.disabled = true;
+      btnBD.textContent = 'Aplicando en BD...';
+      box.style.display = 'none';
+
+      try {
+        const res = await fetch(webhookUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payloadBD)
+        });
+
+        const data = await res.json();
+        if (!res.ok) throw new Error(data?.message || `HTTP ${res.status}`);
+
+        await cargarBandejaDesdeDB();
+        const ticketRefrescado = tickets.find(x => x.radicado === radicado);
+
+        if (ticketRefrescado) {
+          if (data?.datos_titular !== undefined) {
+            ticketRefrescado.datos_titular = data.datos_titular;
+          }
+          seleccionarTicket(radicado);
+        } else {
+          ticketSeleccionado = null;
+          renderFichaTitular(null);
+        }
+
+        if (telNormalizado) {
+          document.getElementById('inputWhatsappDestino').value = telNormalizado;
+        }
+
+        box.style.display = 'block';
+        box.style.background = 'rgba(16, 185, 129, 0.12)';
+        box.style.border = '1px solid rgba(16, 185, 129, 0.4)';
+        box.style.color = '#a7f3d0';
+        box.textContent = `✅ Cambio aplicado en BD y ficha refrescada:\n${JSON.stringify(data, null, 2)}`;
+      } catch (err) {
+        box.style.display = 'block';
+        box.style.background = 'rgba(244, 63, 94, 0.12)';
+        box.style.border = '1px solid rgba(244, 63, 94, 0.4)';
+        box.style.color = '#fecdd3';
+        box.textContent = `❌ Error al aplicar cambio en BD:\n${err.message}`;
+      } finally {
+        btnBD.disabled = false;
+        btnBD.textContent = 'Aplicar cambio en BD';
+      }
+    }
+
     async function enviarResolucion(e) {
       e.preventDefault();
       const btn = document.getElementById('btnSubmit');
       const box = document.getElementById('boxResultado');
 
-      const webhookUrl = document.getElementById('webhookUrl').value.trim();
+      const webhookUrl = limpiarUrlWebhook(document.getElementById('webhookUrl').value);
+      guardarWebhookLocal(webhookUrl);
+
+      const radicado = document.getElementById('inputRadicado').value.trim();
+      const telNormalizado = normalizarWhatsappCO(document.getElementById('editTelefono').value.trim());
+      const waDestino = normalizarWhatsappCO(document.getElementById('inputWhatsappDestino').value.trim()) || telNormalizado;
+
       const payload = {
-        radicado: document.getElementById('inputRadicado').value.trim(),
+        modo_operacion: 'RESOLVER_Y_NOTIFICAR',
+        radicado,
+        canal_origen: ticketSeleccionado?.canal_origen || 'WHATSAPP',
+        canal_notificacion: document.getElementById('selectCanalNotif').value,
+        contacto_respuesta: ticketSeleccionado?.contacto_respuesta || '',
+        whatsapp_destino: waDestino,
         analista_id: document.getElementById('analistaId').value.trim(),
         actor_tipo: document.getElementById('selectActorTipo').value,
         decision: document.getElementById('selectDecision').value,
         accion_bd: document.getElementById('selectAccionBD').value,
-        nuevo_telefono: document.getElementById('editTelefono').value.trim(),
+        nuevo_telefono: telNormalizado,
         nueva_placa: document.getElementById('editPlaca').value.trim().toUpperCase(),
         nuevo_correo: document.getElementById('editCorreo').value.trim(),
         respuesta_final: document.getElementById('inputRespuesta').value.trim()
       };
 
       btn.disabled = true;
-      btn.textContent = 'Ejecutando transacción en PostgreSQL y enviando correo...';
+      btn.textContent = 'Ejecutando transacción en PostgreSQL y notificando al titular...';
       box.style.display = 'none';
 
       try {
@@ -873,7 +1159,7 @@
           box.style.background = 'rgba(16, 185, 129, 0.12)';
           box.style.border = '1px solid rgba(16, 185, 129, 0.4)';
           box.style.color = '#a7f3d0';
-          box.textContent = `✅ Cierre exitoso y correo enviado:\n${JSON.stringify(data, null, 2)}`;
+          box.textContent = `✅ Cierre exitoso y notificación enviada al titular:\n${JSON.stringify(data, null, 2)}`;
 
           document.getElementById('selectAccionBD').value = 'NINGUNA';
           toggleCamposEdicion('NINGUNA');
@@ -882,6 +1168,12 @@
           document.getElementById('editCorreo').value = '';
 
           await cargarBandejaDesdeDB();
+          const ticketRefrescado = tickets.find(x => x.radicado === radicado);
+          if (ticketRefrescado) {
+            seleccionarTicket(radicado);
+          } else {
+            renderFichaTitular(null);
+          }
         } else {
           box.style.background = 'rgba(245, 158, 11, 0.12)';
           box.style.border = '1px solid rgba(245, 158, 11, 0.4)';
@@ -928,5 +1220,34 @@
 
     cargarBandejaDesdeDB();
   </script>
+<script>
+(function() {
+  const observer = new MutationObserver(() => {
+    document.querySelectorAll('#resultadoCierre, #statusCierre, #responseBox, .response-box, pre').forEach(el => {
+      const txt = el.textContent || '';
+      if (txt.includes('"status"') && (txt.includes('RESUELTO') || txt.includes('NOTIFICADO') || txt.includes('CERRADO') || txt.includes('whatsapp_enviado'))) {
+        const rad = (document.querySelector('#radicadoInput, input[placeholder*="ARCO-"]')?.value || '').trim();
+        el.innerHTML = '<div style="padding:12px 14px;border-radius:8px;background:rgba(16,185,129,0.14);border:1px solid #10b981;color:#6ee7b7;font-weight:600;font-size:0.92rem;">✅ Cierre firmado y notificación enviada correctamente' + (rad ? ' (' + rad + ')' : '') + '.</div>';
+      }
+    });
+  });
+  observer.observe(document.body, { childList: true, subtree: true, characterData: true });
+})();
+</script>
+<script>
+(function() {
+  const observer = new MutationObserver(() => {
+    document.querySelectorAll('#resultadoCierre, #statusCierre, #responseBox, .response-box, pre').forEach(el => {
+      const txt = el.textContent || '';
+      if (txt.includes('"status"') && (txt.includes('RESUELTO') || txt.includes('NOTIFICADO') || txt.includes('CERRADO') || txt.includes('whatsapp_enviado'))) {
+        const rad = (document.querySelector('#radicadoInput, input[placeholder*="ARCO-"]')?.value || '').trim();
+        el.innerHTML = '<div style="padding:12px 14px;border-radius:8px;background:rgba(16,185,129,0.14);border:1px solid #10b981;color:#6ee7b7;font-weight:600;font-size:0.92rem;">✅ Cierre firmado y notificación enviada correctamente' + (rad ? ' (' + rad + ')' : '') + '.</div>';
+      }
+    });
+  });
+  observer.observe(document.body, { childList: true, subtree: true, characterData: true });
+})();
+</script>
 </body>
 </html>
+

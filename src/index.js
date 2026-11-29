@@ -544,6 +544,55 @@ export default {
 
     const url = new URL(request.url);
 
+    if (url.pathname === "/api/auditoria" && request.method === "GET") {
+      if (!env?.DB) {
+        return new Response(JSON.stringify({ ok: false, message: "D1 no vinculada" }), {
+          status: 500,
+          headers: { "Content-Type": "application/json; charset=utf-8", "Access-Control-Allow-Origin": "*" },
+        });
+      }
+      const moduloFiltro = (url.searchParams.get("modulo") || "").trim().toUpperCase();
+      const qFiltro = (url.searchParams.get("q") || "").trim().toLowerCase();
+
+      const { results } = await env.DB.prepare(
+        `SELECT id, ticket_id, copropiedad_id, actor_tipo, actor_id, accion, detalle, creado_en
+         FROM auditoria_logs
+         ORDER BY id DESC
+         LIMIT 120`
+      ).all();
+
+      const registros = (results || []).map((row) => {
+        let parsed = {};
+        try { parsed = JSON.parse(row.detalle || "{}"); } catch {}
+        const modulo = String(
+          parsed.modulo ||
+          (row.accion && row.accion.includes("PARQUEADERO") ? "PARQUEADEROS" :
+           row.accion && row.accion.includes("CONVIVENCIA") ? "CONVIVENCIA" :
+           row.accion && row.accion.includes("CARTERA") ? "CARTERA" : "ARCO")
+        ).toUpperCase();
+        const radicado = parsed.radicado || "";
+        const hash_sha256 = parsed.hash_sha256 || "";
+        return {
+          ...row,
+          modulo,
+          radicado,
+          hash_sha256,
+          detalle_obj: parsed,
+        };
+      }).filter((item) => {
+        if (moduloFiltro && moduloFiltro !== "TODOS" && item.modulo !== moduloFiltro) return false;
+        if (qFiltro) {
+          const hay = `${item.id} ${item.actor_id} ${item.accion} ${item.radicado} ${item.hash_sha256} ${item.modulo}`.toLowerCase();
+          if (!hay.includes(qFiltro)) return false;
+        }
+        return true;
+      });
+
+      return new Response(JSON.stringify({ ok: true, logs: registros }), {
+        status: 200,
+        headers: { "Content-Type": "application/json; charset=utf-8", "Access-Control-Allow-Origin": "*" },
+      });
+    }
     if (url.pathname === "/api/arco/pendientes" && request.method === "GET") {
       return handleGetPendientes(env);
     }
@@ -563,4 +612,5 @@ export default {
     return new Response("HabeasPH Worker activo", { status: 200 });
   },
 };
+
 

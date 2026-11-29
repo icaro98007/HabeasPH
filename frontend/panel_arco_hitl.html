@@ -507,6 +507,13 @@
             </span>
             <span id="navBadgeParqueaderos" class="nav-badge">0</span>
           </button>
+          <button type="button" id="nav-auditoria" class="nav-item" onclick="cambiarModulo('auditoria')">
+            <span class="nav-label">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+              Auditoría Inmutable
+            </span>
+            <span id="navBadgeAuditoria" class="nav-badge">0</span>
+          </button>
           <button type="button" id="nav-copropietarios" class="nav-item" onclick="cambiarModulo('copropietarios')">
             <span class="nav-label">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="1"/><path d="M9 7h2M13 7h2M9 11h2M13 11h2M9 15h2M13 15h2"/></svg>
@@ -836,6 +843,45 @@
         </div>
       </div>
 
+      <div id="view-auditoria" class="view-section">
+        <section class="kpi-grid">
+          <div class="card kpi-card">
+            <div class="kpi-label">Registros Sellados</div>
+            <div id="kpiAudTotal" class="kpi-value">0</div>
+            <div class="kpi-sub">Tabla auditoria_logs en D1</div>
+          </div>
+          <div class="card kpi-card">
+            <div class="kpi-label">Con Hash SHA-256</div>
+            <div id="kpiAudHash" class="kpi-value" style="color:#0d8a6a;">0</div>
+            <div class="kpi-sub">Integridad criptográfica</div>
+          </div>
+          <div class="card kpi-card" style="display:flex; flex-direction:column; justify-content:space-between;">
+            <div class="kpi-label">Sincronización D1</div>
+            <button type="button" class="btn btn-active" style="margin-top:8px;" onclick="cargarAuditoriaDesdeDB()">↻ Actualizar Auditoría</button>
+          </div>
+        </section>
+
+        <section class="card" style="margin-top:16px;">
+          <div class="panel-header" style="flex-wrap:wrap; gap:10px;">
+            <div>
+              <div class="panel-title">Auditoría Inmutable (SHA-256)</div>
+              <div class="panel-subtitle">Trazabilidad HITL por módulo, radicado y sello criptográfico</div>
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <select id="audFiltroModulo" onchange="cargarAuditoriaDesdeDB()" style="padding:6px 10px; border-radius:6px; border:1px solid #cbd5e1; background:#0f172a; color:#f8fafc;">
+                <option value="TODOS">Todos los módulos</option>
+                <option value="ARCO">ARCO</option>
+                <option value="CARTERA">CARTERA</option>
+                <option value="CONVIVENCIA">CONVIVENCIA</option>
+                <option value="PARQUEADEROS">PARQUEADEROS</option>
+              </select>
+              <input id="audFiltroTexto" type="text" placeholder="Buscar radicado, actor o hash..." oninput="cargarAuditoriaDesdeDB()" style="padding:6px 10px; border-radius:6px; border:1px solid #cbd5e1; min-width:220px;" />
+            </div>
+          </div>
+          <div id="listaAuditoria" style="overflow-x:auto; margin-top:12px;"></div>
+        </section>
+      </div>
+
       <div id="view-parqueaderos" class="view-section">
         <section class="kpi-grid">
           <div class="card kpi-card">
@@ -1054,6 +1100,71 @@
       if (modulo === 'cartera') cargarCarteraDesdeDB();
       if (modulo === 'convivencia') cargarConvivenciaDesdeDB();
       if (modulo === 'parqueaderos') cargarParqueaderosDesdeDB();
+    cargarAuditoriaDesdeDB();
+
+    function copiarTextoHash(texto) {
+      if (!texto) return;
+      navigator.clipboard?.writeText(texto).catch(() => {});
+    }
+
+    async function cargarAuditoriaDesdeDB() {
+      const cont = document.getElementById('listaAuditoria');
+      if (!cont) return;
+      const modulo = document.getElementById('audFiltroModulo')?.value || 'TODOS';
+      const q = encodeURIComponent((document.getElementById('audFiltroTexto')?.value || '').trim());
+
+      cont.innerHTML = `<div style="padding:16px; text-align:center; color:#64748b; font-size:13px;">Consultando auditoria_logs en D1...</div>`;
+      try {
+        const res = await fetch(`/api/auditoria?modulo=${encodeURIComponent(modulo)}&q=${q}`);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        const logs = Array.isArray(data?.logs) ? data.logs : [];
+
+        const conHash = logs.filter(r => r.hash_sha256 && String(r.hash_sha256).length >= 32).length;
+        const elTotal = document.getElementById('kpiAudTotal');
+        const elHash = document.getElementById('kpiAudHash');
+        const elBadge = document.getElementById('navBadgeAuditoria');
+        if (elTotal) elTotal.textContent = logs.length;
+        if (elHash) elHash.textContent = conHash;
+        if (elBadge) elBadge.textContent = logs.length;
+
+        if (!logs.length) {
+          cont.innerHTML = `<div style="padding:16px; text-align:center; color:#64748b; font-size:13px;">Sin registros de auditoría para el filtro seleccionado.</div>`;
+          return;
+        }
+
+        cont.innerHTML = `
+          <table style="width:100%; border-collapse:collapse; font-size:12px;">
+            <thead>
+              <tr style="text-align:left; border-bottom:1px solid #334155; color:#94a3b8;">
+                <th style="padding:8px;">ID</th>
+                <th style="padding:8px;">Fecha (UTC)</th>
+                <th style="padding:8px;">Módulo</th>
+                <th style="padding:8px;">Radicado</th>
+                <th style="padding:8px;">Acción / Actor</th>
+                <th style="padding:8px;">Hash SHA-256</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${logs.map(r => `
+                <tr style="border-bottom:1px solid rgba(148,163,184,0.18);">
+                  <td style="padding:8px; font-family:monospace;">#${r.id}</td>
+                  <td style="padding:8px; font-family:monospace; white-space:nowrap;">${r.creado_en || ''}</td>
+                  <td style="padding:8px;"><strong>${r.modulo || 'ARCO'}</strong></td>
+                  <td style="padding:8px; font-family:monospace;">${r.radicado || r.ticket_id || '-'}</td>
+                  <td style="padding:8px;">${r.accion || ''} <span style="color:#64748b;">(${r.actor_id || ''})</span></td>
+                  <td style="padding:8px; font-family:monospace; word-break:break-all;">
+                    ${r.hash_sha256 ? `${r.hash_sha256} <button type="button" class="btn" style="padding:2px 6px; font-size:10px; margin-left:4px;" onclick="copiarTextoHash('${r.hash_sha256}')">Copiar</button>` : '<span style="color:#64748b;">Sin hash</span>'}
+                  </td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        `;
+      } catch (err) {
+        cont.innerHTML = `<div style="padding:16px; text-align:center; color:#be123c; font-size:12px;">Error cargando auditoría (${err.message}).</div>`;
+      }
+    }
       if (modulo === 'copropietarios') {
         if (copropietarios.length === 0) cargarCopropietariosDesdeDB();
         else if (!copropietarioSeleccionado) seleccionarCopropietario(copropietarios[0].id);
@@ -1127,7 +1238,7 @@
         contenedor.innerHTML = carteraTickets.map(t => {
           const total = Number(t.saldo_capital || 0) + Number(t.intereses_mora || 0) + Number(t.multas_pendientes || 0);
           return `
-            <div class="ticket-item ${carteraSeleccionada?.radicado === t.radicado ? 'selected' : ''}" onclick="seleccionarCartera('${t.radicado}')">
+            <div class="ticket-item ${carteraSeleccionada?.radicado === t.radicado ? 'selected' : ''}" style="${normalizarEstado(t.estado) === 'PENDIENTE' ? '' : 'opacity:0.72;'}" onclick="seleccionarCartera('${t.radicado}')">
               <div>
                 <div class="ticket-meta">
                   <span class="radicado-code">${t.radicado}</span>
@@ -1138,7 +1249,7 @@
                 <div class="ticket-desc"><strong>${t.unidad_inmobiliaria}</strong> · ${t.resumen_anonimizado}</div>
                 <div class="ticket-contact">Saldo exigible: ${fmtCOP(total)}</div>
               </div>
-              <button type="button" class="btn btn-active">Revisar →</button>
+              ${normalizarEstado(t.estado) === 'PENDIENTE' ? '<button type="button" class="btn btn-active">Revisar →</button>' : '<button type="button" class="btn">Ver cerrado →</button>'}
             </div>
           `;
         }).join('');
@@ -1168,7 +1279,7 @@
       badge.className = normalizarEstado(t.estado) === 'PENDIENTE' ? 'badge badge-warn' : 'badge badge-done';
     }
 
-    async function resolverCarteraHITL(e) {
+        async function resolverCarteraHITL(e) {
       e.preventDefault();
       const box = document.getElementById('boxResultadoCartera');
       const radicado = document.getElementById('carteraRadicado').value.trim();
@@ -1182,13 +1293,19 @@
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ radicado, decision, respuesta_final, analista_id })
         });
-        const data = await res.json();
-        if (!res.ok) throw new Error(data?.message || `HTTP ${res.status}`);
+        const rawText = await res.text();
+        let data = null;
+        try {
+          data = JSON.parse(rawText);
+        } catch {
+          throw new Error('HTTP ' + res.status + ' (respuesta no JSON): ' + rawText.slice(0, 140));
+        }
+        if (!res.ok) throw new Error(data?.message || ('HTTP ' + res.status));
         box.style.display = 'block';
         box.style.background = '#f4fbf8';
         box.style.border = '1px solid #0d8a6a';
         box.style.color = '#096c53';
-        box.textContent = `✅ Resuelto y sellado:\n${JSON.stringify(data, null, 2)}`;
+        box.textContent = '✅ Resuelto y sellado:\n' + JSON.stringify(data, null, 2);
         carteraSeleccionada = null;
         await cargarCarteraDesdeDB();
         seleccionarCartera(radicado);
@@ -1197,7 +1314,7 @@
         box.style.background = '#fffafa';
         box.style.border = '1px solid #be123c';
         box.style.color = '#be123c';
-        box.textContent = `❌ Error: ${err.message}`;
+        box.textContent = '❌ Error: ' + err.message;
       }
     }
 
@@ -1399,6 +1516,71 @@
         box.textContent = `✅ Resuelto y sincronizado:\n${JSON.stringify(data, null, 2)}`;
         prkSeleccionada = null;
         await cargarParqueaderosDesdeDB();
+    cargarAuditoriaDesdeDB();
+
+    function copiarTextoHash(texto) {
+      if (!texto) return;
+      navigator.clipboard?.writeText(texto).catch(() => {});
+    }
+
+    async function cargarAuditoriaDesdeDB() {
+      const cont = document.getElementById('listaAuditoria');
+      if (!cont) return;
+      const modulo = document.getElementById('audFiltroModulo')?.value || 'TODOS';
+      const q = encodeURIComponent((document.getElementById('audFiltroTexto')?.value || '').trim());
+
+      cont.innerHTML = `<div style="padding:16px; text-align:center; color:#64748b; font-size:13px;">Consultando auditoria_logs en D1...</div>`;
+      try {
+        const res = await fetch(`/api/auditoria?modulo=${encodeURIComponent(modulo)}&q=${q}`);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        const logs = Array.isArray(data?.logs) ? data.logs : [];
+
+        const conHash = logs.filter(r => r.hash_sha256 && String(r.hash_sha256).length >= 32).length;
+        const elTotal = document.getElementById('kpiAudTotal');
+        const elHash = document.getElementById('kpiAudHash');
+        const elBadge = document.getElementById('navBadgeAuditoria');
+        if (elTotal) elTotal.textContent = logs.length;
+        if (elHash) elHash.textContent = conHash;
+        if (elBadge) elBadge.textContent = logs.length;
+
+        if (!logs.length) {
+          cont.innerHTML = `<div style="padding:16px; text-align:center; color:#64748b; font-size:13px;">Sin registros de auditoría para el filtro seleccionado.</div>`;
+          return;
+        }
+
+        cont.innerHTML = `
+          <table style="width:100%; border-collapse:collapse; font-size:12px;">
+            <thead>
+              <tr style="text-align:left; border-bottom:1px solid #334155; color:#94a3b8;">
+                <th style="padding:8px;">ID</th>
+                <th style="padding:8px;">Fecha (UTC)</th>
+                <th style="padding:8px;">Módulo</th>
+                <th style="padding:8px;">Radicado</th>
+                <th style="padding:8px;">Acción / Actor</th>
+                <th style="padding:8px;">Hash SHA-256</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${logs.map(r => `
+                <tr style="border-bottom:1px solid rgba(148,163,184,0.18);">
+                  <td style="padding:8px; font-family:monospace;">#${r.id}</td>
+                  <td style="padding:8px; font-family:monospace; white-space:nowrap;">${r.creado_en || ''}</td>
+                  <td style="padding:8px;"><strong>${r.modulo || 'ARCO'}</strong></td>
+                  <td style="padding:8px; font-family:monospace;">${r.radicado || r.ticket_id || '-'}</td>
+                  <td style="padding:8px;">${r.accion || ''} <span style="color:#64748b;">(${r.actor_id || ''})</span></td>
+                  <td style="padding:8px; font-family:monospace; word-break:break-all;">
+                    ${r.hash_sha256 ? `${r.hash_sha256} <button type="button" class="btn" style="padding:2px 6px; font-size:10px; margin-left:4px;" onclick="copiarTextoHash('${r.hash_sha256}')">Copiar</button>` : '<span style="color:#64748b;">Sin hash</span>'}
+                  </td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        `;
+      } catch (err) {
+        cont.innerHTML = `<div style="padding:16px; text-align:center; color:#be123c; font-size:12px;">Error cargando auditoría (${err.message}).</div>`;
+      }
+    }
         await cargarCopropietariosDesdeDB();
         seleccionarParqueadero(radicado);
       } catch (err) {
@@ -1870,7 +2052,74 @@
     cargarCarteraDesdeDB();
     cargarConvivenciaDesdeDB();
     cargarParqueaderosDesdeDB();
+    cargarAuditoriaDesdeDB();
+
+    function copiarTextoHash(texto) {
+      if (!texto) return;
+      navigator.clipboard?.writeText(texto).catch(() => {});
+    }
+
+    async function cargarAuditoriaDesdeDB() {
+      const cont = document.getElementById('listaAuditoria');
+      if (!cont) return;
+      const modulo = document.getElementById('audFiltroModulo')?.value || 'TODOS';
+      const q = encodeURIComponent((document.getElementById('audFiltroTexto')?.value || '').trim());
+
+      cont.innerHTML = `<div style="padding:16px; text-align:center; color:#64748b; font-size:13px;">Consultando auditoria_logs en D1...</div>`;
+      try {
+        const res = await fetch(`/api/auditoria?modulo=${encodeURIComponent(modulo)}&q=${q}`);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        const logs = Array.isArray(data?.logs) ? data.logs : [];
+
+        const conHash = logs.filter(r => r.hash_sha256 && String(r.hash_sha256).length >= 32).length;
+        const elTotal = document.getElementById('kpiAudTotal');
+        const elHash = document.getElementById('kpiAudHash');
+        const elBadge = document.getElementById('navBadgeAuditoria');
+        if (elTotal) elTotal.textContent = logs.length;
+        if (elHash) elHash.textContent = conHash;
+        if (elBadge) elBadge.textContent = logs.length;
+
+        if (!logs.length) {
+          cont.innerHTML = `<div style="padding:16px; text-align:center; color:#64748b; font-size:13px;">Sin registros de auditoría para el filtro seleccionado.</div>`;
+          return;
+        }
+
+        cont.innerHTML = `
+          <table style="width:100%; border-collapse:collapse; font-size:12px;">
+            <thead>
+              <tr style="text-align:left; border-bottom:1px solid #334155; color:#94a3b8;">
+                <th style="padding:8px;">ID</th>
+                <th style="padding:8px;">Fecha (UTC)</th>
+                <th style="padding:8px;">Módulo</th>
+                <th style="padding:8px;">Radicado</th>
+                <th style="padding:8px;">Acción / Actor</th>
+                <th style="padding:8px;">Hash SHA-256</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${logs.map(r => `
+                <tr style="border-bottom:1px solid rgba(148,163,184,0.18);">
+                  <td style="padding:8px; font-family:monospace;">#${r.id}</td>
+                  <td style="padding:8px; font-family:monospace; white-space:nowrap;">${r.creado_en || ''}</td>
+                  <td style="padding:8px;"><strong>${r.modulo || 'ARCO'}</strong></td>
+                  <td style="padding:8px; font-family:monospace;">${r.radicado || r.ticket_id || '-'}</td>
+                  <td style="padding:8px;">${r.accion || ''} <span style="color:#64748b;">(${r.actor_id || ''})</span></td>
+                  <td style="padding:8px; font-family:monospace; word-break:break-all;">
+                    ${r.hash_sha256 ? `${r.hash_sha256} <button type="button" class="btn" style="padding:2px 6px; font-size:10px; margin-left:4px;" onclick="copiarTextoHash('${r.hash_sha256}')">Copiar</button>` : '<span style="color:#64748b;">Sin hash</span>'}
+                  </td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        `;
+      } catch (err) {
+        cont.innerHTML = `<div style="padding:16px; text-align:center; color:#be123c; font-size:12px;">Error cargando auditoría (${err.message}).</div>`;
+      }
+    }
   </script>
 </body>
 </html>
+
+
 

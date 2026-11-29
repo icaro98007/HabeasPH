@@ -1,21 +1,17 @@
-﻿# HabeasPH — Agente de Protección de Datos y Derechos ARCO (Propiedad Horizontal)
+# HabeasPH · Consola Integral de Propiedad Horizontal y Protección de Datos
 
-Arquitectura local **Privacy-by-Design** para la recepción multicanal (WhatsApp Cloud API y Email), validación de identidad, gestión *Human-in-the-Loop* (HITL), mutación controlada de base de datos y notificación de resoluciones de derechos **ARCO** (Acceso, Rectificación, Cancelación/Supresión y Oposición) en copropiedades bajo la normativa colombiana.
+Consola operativa y de gobierno de datos para copropiedades en Colombia bajo la **Ley 1581 de 2012** (Habeas Data) y la **Ley 675 de 2001** (Propiedad Horizontal), desplegada en **Cloudflare Workers + D1** con flujo **HITL**, guardas *Zero-PII* y auditoría inmutable **SHA-256**.
 
-## Marco Normativo
-- **Ley 1581 de 2012** y **Decreto 1377 de 2013**: Protección de datos personales, legitimación del titular, trazabilidad inmutable y términos legales de respuesta (10/15 días hábiles).
-- **Ley 675 de 2001**: Régimen de Propiedad Horizontal (colisión normativa frente al deber legal de conservación del libro de propietarios y gestión de cartera).
+## Módulos Operativos
+- **Despacho ARCO (Ley 1581):** Consulta (Art. 14), Actualización (Art. 15), Revocatoria y Supresión con validación de deberes legales Ley 675 y Paz y Salvo PDF.
+- **Cartera y Paz y Salvo:** Gestión HITL de cartera y validación de mora transversal.
+- **PQR y Convivencia (Ley 675):** Atención y cierre trazable de casos de convivencia.
+- **Parqueaderos:** Control en tiempo real de celdas y trámites (CAMBIO_PLACA, SOLICITUD_SORTEO, AUTORIZACION_VISITANTE, REPORTE_MAL_PARQUEO).
+- **Auditoría Inmutable (SHA-256):** Consulta en tiempo real de uditoria_logs (GET /api/auditoria) con filtro por módulo, búsqueda y copia de sello criptográfico.
+- **Copropietarios:** Censo de titulares, unidades y placas autorizadas.
 
-## Arquitectura y Stack Tecnológico
-- **Orquestación de Flujos:** n8n (`localhost:5678`, Self-Hosted en Docker) con validación anti-duplicados de webhooks de Meta y bifurcación de operaciones (`APLICAR_BD_TITULAR` vs `RESOLVER_Y_NOTIFICAR`).
-- **Inferencia IA Local:** Ollama (procesamiento local sin exposición de PII a APIs externas).
-- **Base de Datos y Auditoría:** PostgreSQL 16 (`arco_ph_beta`, puerto local `5433`) con tablas `titulares`, `tickets_arco` y `auditoria_logs`.
-- **Consola de Supervisión HITL:** Interfaz web (`frontend/panel_arco_hitl.html` en `http://localhost:8080/frontend/panel_arco_hitl.html`) para revisión jurídica, actualización en caliente de `titulares`, selección de canal de respuesta y cierre auditado.
-- **Canales de Atención y Notificación:** WhatsApp Cloud API (Meta Graph API v27.0 vía túnel HTTPS Cloudflare) y Correo Electrónico.
-
-## Estructura del Proyecto
-- `frontend/panel_arco_hitl.html`: Consola operativa HITL.
-- `database/`: Esquema DDL y consultas operativas SQL de los nodos PostgreSQL de n8n.
-- `init-db/`: Scripts de inicialización automática montados en el contenedor PostgreSQL.
-- `n8n_workflows/`: Flujos definitivos exportados (Ingesta, Bandeja GET y Resolución HITL POST).
-- `scripts/iniciar_entorno.ps1`: Script PowerShell para levantar el servidor web local (`8080`) y el túnel HTTPS de Cloudflare (`5678`).
+## Despliegue
+```powershell
+npx wrangler d1 execute habeasph-db --remote --file=./schema.sql
+npx wrangler deploy
+```
